@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paytm Raksha demo</title>
+<meta name="claude:search" content="A clickable product demo of an insurance concept for small shops, families and in-app moments. A presenter switches between three tracks and taps through a phone mock-up: AI stock estimate from a shop video, a shopkeeper selling family cover with a multilingual voice assistant, and a one-tap offer at checkout. Looks like a fintech app prototype beside presenter notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6fb,#06142b);--ink:light-dark(#0a1a33,#e8f1fa);--mute:light-dark(#4d5d75,#9fb3cc);--navy:#002e6e;--sky:#00baf2;--acc:#ffb100;--card:light-dark(#fff,#0d2244);--line:light-dark(#d6e3ee,#1f3a63);--ok:#0a8f5a;--warn:#c2410c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans Devanagari","Noto Sans Kannada",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0 0 18px;color:#bfe9fb;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#cfe6f7;border:0;border-radius:12px 12px 0 0;padding:12px 18px;min-height:44px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs small{display:block;font-weight:400;font-size:13px;opacity:.8}
+</style>
+<header><div class="wrap">
+<h1>Paytm Raksha</h1>
+<p>Cover for the shop, the family and the moment. A working walk-through of the three pilot tracks, explained by AI in the customer's language.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.phone-col{order:-1}}
+.notes h2{font-size:28px;line-height:1.1;margin:0 0 8px}
+.notes .lede{color:var(--mute);margin:0 0 18px}
+.steps{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:6px}
+.steps button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;min-height:44px;font-size:14px}
+.steps button[aria-current=true]{background:var(--sky);border-color:var(--sky);color:#00213f;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500}
+.box p{margin:0}
+.ai{border-color:var(--sky);border-width:2px}
+.pilot{margin-top:22px;background:var(--navy);color:#fff;border-radius:16px;padding:18px}
+.pilot h3{margin:0 0 10px;font-size:17px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:#ffffff22;position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.pilot p{margin:10px 0 0;font-size:13px;color:#bfe9fb}
+.nav{display:flex;gap:10px;margin-top:18px}
+.nav button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.nav button.go{background:var(--acc);border-color:var(--acc);color:#1a1200}
+.nav button:disabled{opacity:.4;cursor:default}
+.fine{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<main>
+<section class="notes" aria-live="polite">
+<h2 id="nTitle"></h2>
+<p class="lede" id="nLede"></p>
+<ol class="steps" id="steps"></ol>
+<div class="two">
+<div class="box"><h3>What the customer sees</h3><p id="nSee"></p></div>
+<div class="box ai"><h3>What the AI does</h3><p id="nAi"></p></div>
+</div>
+<div class="pilot" id="pilot"></div>
+<div class="nav"><button id="back">Back</button><button id="next" class="go">Next step</button></div>
+<p class="fine">Concept demo. All shops, people, prices and AI results are sample values; detection, voice and payments are simulated. Keyboard: left and right arrows move between steps.</p>
+</section>
+
+<style>
+.phone-col{position:sticky;top:16px}
+.phone{width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/18.5;background:#000;border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px #002e6e66}
+.scr{height:100%;border-radius:34px;overflow:hidden;background:#f4f8fb;color:#0a1a33;display:flex;flex-direction:column;position:relative;font-size:15px}
+.sb{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:700}
+.ab{background:var(--navy);color:#fff;padding:10px 16px 14px}
+.ab small{color:#9fdcf5;display:block;font-size:13px}
+.ab strong{font-size:18px}
+.body{flex:1;overflow-y:auto;padding:14px}
+.c{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0a1a3314}
+.c h4{margin:0 0 4px;font-size:16px}
+.c p{margin:0;color:#4d5d75;font-size:14px}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.pb{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--sky);color:#00213f;font-weight:800;margin-top:10px}
+.pb.alt{background:#e6f0f8;color:var(--navy)}
+.pb:disabled{background:#cfd9e3;color:#7b8a9d;cursor:default}
+.hero{background:linear-gradient(135deg,#002e6e,#0060b0);color:#fff}
+.hero p{color:#cfe9ff}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f7;font-size:14px}
+.row:last-child{border:0}
+.flag{background:#fff4e5;border-left:4px solid var(--warn);color:#7a2e0a;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:8px}
+.okb{background:#e7f7ef;border-left:4px solid var(--ok);color:#064e33;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:8px}
+.cam{height:260px;border-radius:14px;background:repeating-linear-gradient(90deg,#3a2a1a 0 34px,#5a4228 34px 38px);position:relative;overflow:hidden}
+.shelf{position:absolute;left:0;right:0;height:6px;background:#8a6a40}
+.goods{position:absolute;display:flex;gap:4px;left:8px;right:8px}
+.goods span{flex:1;border-radius:3px}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--sky);box-shadow:0 0 18px 4px var(--sky);animation:sc 1.6s linear infinite}
+@keyframes sc{from{top:0}to{top:100%}}
+.tag{position:absolute;background:#00baf2;color:#00213f;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.prog{height:8px;background:#dde7f0;border-radius:4px;overflow:hidden;margin:10px 0}
+.prog b{display:block;height:100%;background:var(--sky);width:0;transition:width .3s}
+.seg{display:flex;background:#e6f0f8;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;border-radius:9px;padding:8px;min-height:44px;background:transparent;color:var(--navy);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0002}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 0;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;margin-top:1px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px}
+.me{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;box-shadow:0 1px 3px #0a1a3314}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--sky);background:#fff;color:var(--navy);border-radius:18px;padding:6px 12px;min-height:40px;font-size:13px}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);display:grid;place-items:center;margin:10px auto 0}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ffb10033}}
+.tx{display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border-radius:12px;margin-bottom:8px;width:100%;border:2px solid transparent;text-align:left;color:#0a1a33}
+.tx[aria-pressed=true]{border-color:var(--sky)}
+.tx .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;font-weight:800}
+.tx div{flex:1}
+.tx small{display:block;color:#4d5d75}
+.toast{position:absolute;left:12px;right:12px;bottom:14px;background:#0a1a33;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;animation:pop .25s}
+.stat{display:flex;gap:8px;margin-top:8px}
+.stat span{flex:1;text-align:center;font-size:11px;padding:6px 2px;border-radius:8px;background:#e6f0f8;color:#4d5d75}
+.stat span.d{background:var(--ok);color:#fff}
+.stat span.n{background:var(--sky);color:#00213f;font-weight:700}
+</style>
+<div class="phone-col"><div class="phone"><div class="scr" id="scr"></div></div></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={track:0,step:0,shop:{src:'',plan:'ai',c1:false,c2:false,scanDone:false},fam:{lang:'en',chat:[],c1:false,paid:false},mo:{tx:null,added:false}};
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+let timers=[];const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+
+const stock=[['Rice and atta bags',42,58800],['Cooking oil tins',36,64800],['Biscuits and snacks cartons',58,46400],['Soaps and detergent',120,38400],['Cold drinks crates',24,28800],['Refrigerator and freezer',2,95000],['Shelving and counter',1,52000]];
+const stockTotal=stock.reduce((a,r)=>a+r[2],0);
+
+const L={
+en:{n:'English',hi:'Namaste! I am Raksha. Ask me anything about this cover.',q:['What does hospital cash pay?','Is my diabetes covered?','When does cover start?'],a:['₹1,000 for each day you are in hospital, up to 30 days a year. It goes to your bank, whatever the bill.','Hospital stays because of diabetes are covered only after a 24-month waiting period. Accidents are covered from day one.','Accident cover starts today. Illness cover starts after 30 days.'],flag:[0,1,1],sp:'en-IN'},
+hi:{n:'हिन्दी',hi:'नमस्ते! मैं रक्षा हूँ। इस कवर के बारे में कुछ भी पूछिए।',q:['अस्पताल कैश में क्या मिलेगा?','क्या मेरी डायबिटीज़ कवर है?','कवर कब शुरू होगा?'],a:['अस्पताल में भर्ती हर दिन के लिए ₹1,000, साल में 30 दिन तक। बिल चाहे जितना हो, पैसा सीधे आपके बैंक में।','डायबिटीज़ की वजह से भर्ती होने पर कवर 24 महीने के इंतज़ार के बाद ही मिलेगा। दुर्घटना पहले दिन से कवर है।','दुर्घटना कवर आज से शुरू। बीमारी का कवर 30 दिन बाद शुरू।'],flag:[0,1,1],sp:'hi-IN'},
+kn:{n:'ಕನ್ನಡ',hi:'ನಮಸ್ಕಾರ! ನಾನು ರಕ್ಷಾ. ಈ ಕವರ್ ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ.',q:['ಆಸ್ಪತ್ರೆ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಏನು ಸಿಗುತ್ತದೆ?','ನನ್ನ ಮಧುಮೇಹ ಕವರ್ ಆಗುತ್ತದೆಯೇ?','ಕವರ್ ಯಾವಾಗ ಆರಂಭ?'],a:['ಆಸ್ಪತ್ರೆಯಲ್ಲಿ ದಾಖಲಾದ ಪ್ರತಿ ದಿನಕ್ಕೆ ₹1,000, ವರ್ಷಕ್ಕೆ 30 ದಿನಗಳವರೆಗೆ. ಹಣ ನೇರವಾಗಿ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ.','ಮಧುಮೇಹದಿಂದ ಆಸ್ಪತ್ರೆಗೆ ದಾಖಲಾದರೆ 24 ತಿಂಗಳ ಕಾಯುವ ಅವಧಿಯ ನಂತರವೇ ಕವರ್. ಅಪಘಾತ ಮೊದಲ ದಿನದಿಂದಲೇ ಕವರ್.','ಅಪಘಾತ ಕವರ್ ಇಂದಿನಿಂದಲೇ ಆರಂಭ. ಅನಾರೋಗ್ಯ ಕವರ್ 30 ದಿನಗಳ ನಂತರ ಆರಂಭ.'],flag:[0,1,1],sp:'kn-IN'}
+};
+
+const TX=[
+{id:'bus',ic:'#0060b0',l:'Bus',t:'Bus ticket, Mysuru to Bengaluru',s:'Tonight 10:30 PM · ₹450',offer:true,why:'Overnight highway trip: accident risk is real and the cover is relevant. Offer shown once, at checkout, not pre-ticked.'},
+{id:'groc',ic:'#0a8f5a',l:'Kir',t:'Groceries at Ramesh Kirana',s:'Today · ₹320',offer:false,why:'Everyday purchase with no new risk. The AI stays silent: no offer, no banner.'},
+{id:'hosp',ic:'#c2410c',l:'Hos',t:'Payment to City Hospital',s:'Today · ₹2,300',offer:false,why:'Medical payment. Safeguard rule: never sell to someone at a moment of distress. Silent; a gentle reminder may come weeks later.'},
+{id:'bike',ic:'#7c3aed',l:'Fuel',t:'Fuel, two-wheeler',s:'Today · ₹200',offer:false,why:'Routine and frequent. Offering here would be noise, so the AI stays silent. Daily commuters see one monthly offer instead.'}
+];
+
+const tracks=[
+{name:'Shop',sub:'Stock, fire, burglary',title:'Shop cover from a 30-second video',lede:'A kirana owner on the Paytm merchant app sees their stock is uninsured, films the shop, and gets cover sized to what is actually on the shelves.',
+ pilot:{h:'Pilot: 3,000 merchants, half AI video, half fixed plan',rows:[['Target',5,'#00baf2','5% pay'],['Kill below',2,'#ffb100','2%']],p:'Pass if the AI-video arm converts at least 5% and twice the fixed-plan arm.'},
+ steps:[
+ {n:'Merchant home',see:'Their usual dashboard: today\'s collections and Soundbox status, plus one card saying their stock is not insured.',ai:'Uses consented payment signals (steady ₹4.6 lakh a month through Paytm) to decide this shop is worth an offer and to time it after the evening rush.'},
+ {n:'Film the shop',see:'A guided camera screen: walk slowly past every shelf for about 30 seconds.',ai:'Nothing yet. The video stays on the merchant\'s phone until they tap upload.'},
+ {n:'AI scan',see:'Shelves light up as items are recognised and counted.',ai:'Detects item types, estimates counts and prices them against local wholesale rates. In this demo the detection is simulated.'},
+ {n:'Cover estimate',see:'A plain list of what was found and its value, the suggested cover, and the price per day. They can compare with the fixed plan.',ai:'Sizes the sum insured from the video and cross-checks it against sales volume. Flags exclusions in plain words before any payment.'},
+ {n:'Consent and pay',see:'Two unticked boxes and one payment button. No pre-ticked add-ons.',ai:'Records consent with a timestamp for the DPDP log.'},
+ {n:'Policy and proof',see:'Policy number, a dated stock proof, and a monthly reminder to re-scan.',ai:'Stores the video fingerprint as proof of stock, so a future fire or burglary claim does not depend on paper records.'}]},
+{name:'Family',sub:'Sold at the counter',title:'Family cover sold by a trusted shopkeeper',lede:'A certified shopkeeper sells hospital cash and accident cover to regular customers. The AI explains it in their language and is honest about what is not covered.',
+ pilot:{h:'Pilot: 100 certified shopkeepers',rows:[['Target',10,'#00baf2','10 / shop'],['Kill below',3,'#ffb100','3 / shop']],p:'Pass if shopkeepers average at least 10 paid policies each in 60 days.'},
+ steps:[
+ {n:'At the counter',see:'The shopkeeper\'s merchant app shows their Point of Sales Person certificate and a "New family cover" button. The customer picks a language.',ai:'Checks the shopkeeper\'s certification is valid before the sell flow opens.'},
+ {n:'Choose cover',see:'Three simple products and a family bundle at about ₹100 a month.',ai:'Suggests the bundle for a family of four; does not push life cover unless asked.'},
+ {n:'Ask Raksha',see:'The customer taps the mic or a question, and hears the answer in their own language.',ai:'Answers by voice in English, Hindi or Kannada, and flags waiting periods and exclusions in orange every time they apply.'},
+ {n:'Consent and pay',see:'The customer confirms, then pays by scanning the shop\'s UPI QR. The premium goes directly to the insurer.',ai:'Reads the key exclusions aloud once more before the consent tick is allowed.'},
+ {n:'Claim help',see:'Months later: a hospital stay. The app lists exactly which papers to upload and tracks the claim.',ai:'Reads the discharge summary, checks it against the policy, and tells the customer what is missing before they submit.'}]},
+{name:'Moment',sub:'One tap, when it matters',title:'One-tap cover at the moment of need',lede:'A Paytm user makes everyday payments. The AI offers cover only when the risk is real, and stays silent the rest of the time.',
+ pilot:{h:'Pilot: 50,000 in-app offers',rows:[['Target',1,'#00baf2','1% buy'],['Kill below',.3,'#ffb100','0.3%']],p:'Pass if at least 1% of shown offers convert. Bars drawn on a 0 to 10 scale.'},
+ steps:[
+ {n:'Pick a moment',see:'The user\'s recent payments. Tap each one to see whether Raksha would speak up.',ai:'Scores each moment for real risk and relevance, and applies safeguards such as never selling during a medical payment.'},
+ {n:'Checkout offer',see:'The bus checkout with one optional card: accident cover for this trip for ₹9, not pre-ticked.',ai:'Prices cover for this trip only and keeps the offer to one line.'},
+ {n:'Covered',see:'Ticket and cover confirmed together; the policy expires when the trip ends.',ai:'Learns from the response. If the user ignores three offers, it backs off for a month.'}]}
+];
+
+function tabs(){$('tabs').innerHTML=tracks.map((t,i)=>`<button role="tab" aria-selected="${i==S.track}" data-t="${i}">${t.name}<small>${t.sub}</small></button>`).join('')}
+
+function notes(){const t=tracks[S.track],s=t.steps[S.step];
+ $('nTitle').textContent=t.title;$('nLede').textContent=t.lede;
+ $('steps').innerHTML=t.steps.map((x,i)=>`<li><button data-s="${i}" aria-current="${i==S.step}">${i+1}. ${x.n}</button></li>`).join('');
+ $('nSee').textContent=s.see;$('nAi').textContent=s.ai;
+ let ai=s.ai;
+ if(S.track==2&&S.step==0&&S.mo.tx){const x=TX.find(v=>v.id==S.mo.tx);ai=(x.offer?'Offer: ':'Silent: ')+x.why}
+ $('nAi').textContent=ai;
+ const p=t.pilot;const max=S.track==1?12:S.track==2?10:6;
+ const sc=S.track==2?10:1;
+ $('pilot').innerHTML=`<h3>${p.h}</h3>`+p.rows.map(r=>`<div class="bar"><span>${r[0]}</span><i><b style="width:${Math.min(100,r[1]*sc/max*100)}%;background:${r[2]}"></b></i><span>${r[3]}</span></div>`).join('')+`<p>${p.p} 60 days, two Tier 2 cities.</p>`;
+ $('back').disabled=S.step==0;
+ $('next').textContent=S.step==t.steps.length-1?(S.track<2?'Next track':'Start over'):'Next step';
+}
+
+const bar=(t,s)=>`<div class="sb"><span>4:59</span><span>4G ▮▮▮</span></div><div class="ab"><small>${s}</small><strong>${t}</strong></div>`;
+function shopArt(){const cols=['#f4c430','#e63946','#2a9d8f','#f1faee','#457b9d','#ffb703','#8ecae6'];let h='';
+ [20,95,170].forEach((top,k)=>{h+=`<div class="shelf" style="top:${top+52}px"></div><div class="goods" style="top:${top+8}px;height:44px">`+Array.from({length:7},(_,i)=>`<span style="background:${cols[(i+k*2)%7]}"></span>`).join('')+'</div>'});return h}
+
+function phone(){clear();const scr=$('scr');const T=S.track,st=S.step;let h='';
+ if(T==0){const sh=S.shop;
+  if(st==0)h=bar('Ramesh Kirana Stores','Paytm for Business')+`<div class="body">
+   <div class="c"><p>Today's collection</p><div class="big">${inr(18420)}</div><p>142 payments · Soundbox online</p></div>
+   <div class="c hero"><h4>Your shop stock is not insured</h4><p>About ${inr(3800)} worth of stock is sold here every hour. A fire or break-in could wipe out months of savings. Cover starts at about ₹4 a day.</p><button class="pb" data-go="1">Check my cover</button></div>
+   <div class="c"><h4>Settlements</h4><p>${inr(16950)} settled to bank at 9:00 PM</p></div></div>`;
+  if(st==1)h=bar('Film your shop','Raksha · Step 1 of 3')+`<div class="body">
+   <div class="cam">${shopArt()}</div>
+   <div class="c" style="margin-top:12px"><h4>Walk slowly past every shelf</h4><p>About 30 seconds. Include the fridge and the counter. Nothing uploads until you tap.</p>
+   <button class="pb" id="sample">Use sample shop video</button>
+   <label class="pb alt" style="display:grid;place-items:center">Upload my own video<input type="file" accept="video/*,image/*" id="file" hidden></label>
+   ${sh.src?`<div class="okb">Selected: ${esc(sh.src)}</div>`:''}</div></div>`;
+  if(st==2){h=bar('Scanning your shop','Raksha · Step 2 of 3')+`<div class="body"><div class="cam" id="cam">${shopArt()}<div class="scan"></div></div>
+   <div class="prog"><b id="pg"></b></div><div class="c"><h4 id="sct">Looking at shelves…</h4><div id="found"></div></div></div>`;}
+  if(st==3){const ai=sh.plan=='ai',sum=ai?400000:200000,prem=ai?1480:999;
+   h=bar('Your cover estimate','Raksha · Step 3 of 3')+`<div class="body">
+   <div class="c"><p>Stock and fittings we found</p><div class="big">${inr(stockTotal)}</div>${stock.map(r=>`<div class="row"><span>${r[0]} <small style="color:#4d5d75">× ${r[1]}</small></span><b>${inr(r[2])}</b></div>`).join('')}
+   <div class="okb">Matches your sales: ${inr(460000)} a month through Paytm.</div></div>
+   <div class="seg" role="group" aria-label="Plan"><button aria-pressed="${ai}" data-plan="ai">Sized for you</button><button aria-pressed="${!ai}" data-plan="fixed">Fixed plan</button></div>
+   <div class="c" style="margin-top:10px"><h4>Fire, burglary and flood cover</h4><div class="row"><span>Sum insured</span><b>${inr(sum)}</b></div><div class="row"><span>Premium</span><b>${inr(prem)} a year</b></div><div class="row"><span>Per day</span><b>₹${(prem/365).toFixed(1)}</b></div>
+   ${ai?'':`<div class="flag">The fixed plan covers ${inr(200000)}, about half your stock. A big loss would be only partly paid.</div>`}
+   <div class="flag">Not covered: theft without forced entry, and stock kept outside this shop.</div>
+   <button class="pb" data-go="4">Continue</button></div></div>`}
+  if(st==4){const p=sh.plan=='ai'?1480:999;h=bar('Confirm and pay','Raksha')+`<div class="body">
+   <div class="c"><h4>Before you pay</h4>
+   <label class="ck"><input type="checkbox" id="c1" ${sh.c1?'checked':''}>I have read what is not covered: theft without forced entry and stock outside this shop.</label>
+   <label class="ck"><input type="checkbox" id="c2" ${sh.c2?'checked':''}>I agree to share my shop video and payment summary with the insurer for this policy.</label></div>
+   <div class="c"><div class="row"><span>Insurer</span><b>Partner general insurer</b></div><div class="row"><span>Broker</span><b>Paytm Insurance Broking</b></div><div class="row"><span>Total</span><b>${inr(p)}</b></div>
+   <button class="pb" id="pay" ${sh.c1&&sh.c2?'':'disabled'}>Pay ${inr(p)}</button></div></div>`}
+  if(st==5)h=bar('You are covered','Raksha')+`<div class="body">
+   <div class="c hero"><p>Policy RK-SH-2612-0481</p><div class="big">${inr(sh.plan=='ai'?400000:200000)}</div><p>Fire, burglary and flood · valid to 11 Dec 2027</p></div>
+   <div class="c"><h4>Stock proof saved</h4><div class="row"><span>Recorded</span><b>12 Dec 2026, 4:59 PM</b></div><div class="row"><span>Items counted</span><b>${stock.reduce((a,r)=>a+r[1],0)}</b></div><div class="row"><span>Video fingerprint</span><b>a91f…7c2e</b></div></div>
+   <div class="c"><h4>Keep cover accurate</h4><p>We will remind you to re-scan on the 1st of each month, before Diwali stock-up, and after big purchases.</p></div></div>`;
+ }
+ if(T==1){const f=S.fam,lg=L[f.lang];
+  if(st==0)h=bar('Ramesh Kirana Stores','Paytm for Business')+`<div class="body">
+   <div class="okb" style="margin:0 0 12px">Certified Point of Sales Person · Paytm Insurance Broking · valid to Mar 2028</div>
+   <div class="c"><h4>New family cover</h4><p>Customer: Lakshmi, regular since 2023 (sample)</p><p style="margin-top:10px">Customer's language</p>
+   <div class="seg" style="margin-top:6px">${Object.keys(L).map(k=>`<button data-lang="${k}" aria-pressed="${k==f.lang}">${L[k].n}</button>`).join('')}</div>
+   <button class="pb" data-go="1">Start</button></div></div>`;
+  if(st==1)h=bar('Choose cover','For Lakshmi · family of 4')+`<div class="body">
+   ${[['Hospital cash','₹1,000 a day in hospital, up to 30 days','₹699'],['Accident cover','₹5 lakh for accidental death or disability','₹299'],['Small life cover','₹2 lakh for the family','₹449']].map(p=>`<div class="c"><h4>${p[0]}</h4><p>${p[1]}</p><div class="row"><span>Per year</span><b>${p[2]}</b></div></div>`).join('')}
+   <div class="c hero"><h4>Family bundle: all three</h4><p>₹1,199 a year, about ₹100 a month</p><button class="pb" data-go="2">Ask Raksha about it</button></div></div>`;
+  if(st==2)h=bar('Ask Raksha','Voice help · '+lg.n)+`<div class="body"><div class="chat" id="chat"><div class="bub bot">${lg.hi}</div>${f.chat.map(m=>`<div class="bub ${m.me?'me':'bot'}">${m.t}${m.f?`<div class="flag">${f.lang=='en'?'Waiting period applies':f.lang=='hi'?'प्रतीक्षा अवधि लागू':'ಕಾಯುವ ಅವಧಿ ಅನ್ವಯ'}</div>`:''}</div>`).join('')}</div>
+   <div class="chips">${lg.q.map((q,i)=>`<button data-q="${i}">${q}</button>`).join('')}</div>
+   <button class="mic" id="mic" aria-label="Ask by voice"><svg width="26" height="26" viewBox="0 0 24 24" fill="#1a1200"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0h-2a4 4 0 0 1-8 0zM11 18h2v3h-2z"/></svg></button>
+   <button class="pb" data-go="3">Lakshmi is ready to buy</button></div>`;
+  if(st==3)h=bar('Confirm and pay','Family bundle · ₹1,199')+`<div class="body">
+   <div class="c"><h4>Read aloud to the customer</h4><p>Illness cover starts after 30 days. Existing illnesses such as diabetes are covered after 24 months. Accidents are covered from today.</p>
+   <label class="ck"><input type="checkbox" id="fc" ${f.c1?'checked':''}>Lakshmi has heard and understood the waiting periods.</label></div>
+   <div class="c" style="text-align:center"><p>Customer scans to pay the insurer directly</p>
+   <svg viewBox="0 0 21 21" width="150" height="150" style="margin:10px auto;display:block;shape-rendering:crispEdges">${qr()}</svg>
+   <button class="pb" id="fpay" ${f.c1?'':'disabled'}>${f.paid?'Paid ✓ Policy sent by SMS':'Simulate payment of ₹1,199'}</button></div>
+   ${f.paid?'<div class="okb">Policy RK-FM-2612-1177 sent to Lakshmi\'s phone in her language. Shopkeeper commission recorded.</div>':''}</div>`;
+  if(st==4)h=bar('Claim help','Lakshmi · hospital cash')+`<div class="body">
+   <div class="c"><h4>Admitted 3 days at District Hospital</h4><p>Raksha checked the discharge summary (sample)</p>
+   <div class="stat"><span class="d">Reported</span><span class="d">Papers</span><span class="n">Insurer review</span><span>Paid</span></div></div>
+   <div class="c"><h4>Papers</h4><div class="row"><span>Discharge summary</span><b style="color:#0a8f5a">Checked</b></div><div class="row"><span>Hospital bill</span><b style="color:#0a8f5a">Checked</b></div><div class="row"><span>Bank account</span><b style="color:#0a8f5a">Linked</b></div>
+   <div class="okb">Expected payout ${inr(3000)} (3 days × ₹1,000) to her bank within 7 working days.</div></div>
+   <div class="c"><h4>Raksha says</h4><p>${f.lang=='en'?'Everything is in order. You do not need to visit the office.':f.lang=='hi'?'सब कुछ ठीक है। आपको दफ़्तर जाने की ज़रूरत नहीं है।':'ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆ. ನೀವು ಕಚೇರಿಗೆ ಹೋಗುವ ಅಗತ್ಯವಿಲ್ಲ.'}</p></div></div>`;
+ }
+ if(T==2){const m=S.mo;
+  if(st==0){const x=TX.find(v=>v.id==m.tx);h=bar('Payment history','Paytm')+`<div class="body"><p style="margin:0 0 8px;font-size:13px;color:#4d5d75">Tap a payment to see if Raksha would speak up</p>
+   ${TX.map(t=>`<button class="tx" data-tx="${t.id}" aria-pressed="${t.id==m.tx}"><span class="ic" style="background:${t.ic}">${t.l}</span><div><b>${t.t}</b><small>${t.s}</small></div></button>`).join('')}
+   ${x?(x.offer?`<div class="c hero"><h4>Raksha would offer cover here</h4><p>${x.why}</p><button class="pb" data-go="1">See the checkout</button></div>`:`<div class="c"><h4>Raksha stays silent</h4><p>${x.why}</p></div>`):''}</div>`}
+  if(st==1)h=bar('Bus checkout','Mysuru → Bengaluru · 10:30 PM')+`<div class="body">
+   <div class="c"><div class="row"><span>Seat 14A, sleeper</span><b>${inr(450)}</b></div><div class="row"><span>Accident cover</span><b>${m.added?'₹9':'—'}</b></div><div class="row"><span>Total</span><b>${inr(450+(m.added?9:0))}</b></div></div>
+   <div class="c" style="border:2px solid ${m.added?'#0a8f5a':'#00baf2'}"><h4>Accident cover for this trip</h4><p>₹2 lakh if anything happens on the road tonight. Ends when you arrive.</p>
+   <label class="ck"><input type="checkbox" id="add" ${m.added?'checked':''}>Add for ₹9</label></div>
+   <button class="pb" data-go="2">Pay ${inr(450+(m.added?9:0))}</button></div>`;
+  if(st==2)h=bar('Booking confirmed','Paytm Travel')+`<div class="body">
+   <div class="c hero"><p>Seat 14A · Departs 10:30 PM</p><div class="big">Mysuru → Bengaluru</div></div>
+   ${m.added?`<div class="c"><h4>You are covered tonight</h4><div class="row"><span>Accident cover</span><b>${inr(200000)}</b></div><div class="row"><span>Valid</span><b>10:00 PM to 6:00 AM</b></div><p style="margin-top:8px">Policy RK-MO-2612-90231 · Partner general insurer</p></div>`:'<div class="c"><h4>No cover added</h4><p>That is fine. Raksha will not ask again on this trip.</p></div>'}</div>`;
+ }
+ scr.innerHTML=h;
+ if(T==0&&st==2)runScan();
+}
+
+function runScan(){const pg=$('pg'),found=$('found'),cam=$('cam');let i=0;
+ const pos=[[20,30],[60,120],[40,200],[200,40],[150,130],[240,210],[100,60]];
+ const tick=()=>{if(i<stock.length){const r=stock[i];found.insertAdjacentHTML('beforeend',`<div class="row"><span>${r[0]}</span><b>× ${r[1]}</b></div>`);
+  cam.insertAdjacentHTML('beforeend',`<span class="tag" style="left:${pos[i][0]*.33+5}%;top:${pos[i][1]}px">${r[0].split(' ')[0]} ×${r[1]}</span>`);
+  i++;pg.style.width=(i/stock.length*100)+'%';timers.push(setTimeout(tick,550))}
+  else{$('sct').textContent='Done. 283 items found';S.shop.scanDone=true;timers.push(setTimeout(()=>go(3),900))}};
+ timers.push(setTimeout(tick,500))}
+
+function qr(){let s='',seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;let on;
+  if(f(0,0)||f(14,0)||f(0,14)){const lx=x%14>=7?x-14:x%14,ly=y>=14?y-14:y;on=lx==0||lx==6||ly==0||ly==6||(lx>=2&&lx<=4&&ly>=2&&ly<=4)}else on=r()>.5;
+  if(on)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#0a1a33"/>`}return s}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function speak(t,lang){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function ask(i){const f=S.fam,lg=L[f.lang];f.chat.push({me:1,t:lg.q[i]});render();
+ timers.push(setTimeout(()=>{f.chat.push({t:lg.a[i],f:lg.flag[i]});speak(lg.a[i],lg.sp);render();const c=$('chat');if(c)c.lastElementChild.scrollIntoView({block:'nearest'})},700))}
+
+function go(s){S.step=s;render()}
+function render(){tabs();notes();phone()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+ if(!b)return;const d=b.dataset;
+ if(d.t!=null){S.track=+d.t;S.step=0;render();return}
+ if(d.s!=null){go(+d.s);return}
+ if(d.go!=null){go(+d.go);return}
+ if(d.plan){S.shop.plan=d.plan;render();return}
+ if(d.lang){S.fam.lang=d.lang;S.fam.chat=[];render();return}
+ if(d.q!=null){ask(+d.q);return}
+ if(d.tx){S.mo.tx=d.tx;render();return}
+ if(b.id=='sample'){S.shop.src='sample-shop-walkthrough.mp4 (sample)';render();timers.push(setTimeout(()=>go(2),500));return}
+ if(b.id=='pay'){go(5);return}
+ if(b.id=='fpay'){S.fam.paid=true;render();return}
+ if(b.id=='mic'){b.classList.add('on');timers.push(setTimeout(()=>ask(S.fam.chat.length/2%3|0),1400));return}
+ if(b.id=='next'){const t=tracks[S.track];if(S.step<t.steps.length-1)go(S.step+1);else{S.track=(S.track+1)%3;S.step=0;render()}return}
+ if(b.id=='back'&&S.step>0){go(S.step-1)}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='file'&&t.files[0]){S.shop.src=t.files[0].name;render();timers.push(setTimeout(()=>go(2),500))}
+ if(t.id=='c1')S.shop.c1=t.checked,render();
+ if(t.id=='c2')S.shop.c2=t.checked,render();
+ if(t.id=='fc')S.fam.c1=t.checked,render();
+ if(t.id=='add')S.mo.added=t.checked,render();
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('back').click()});
+render();
+}
+</script>
+</body>
+</html>
