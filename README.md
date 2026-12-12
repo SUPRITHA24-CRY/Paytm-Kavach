@@ -43,7 +43,11 @@ AI is the core feature of Paytm Raksha. It demonstrates:
 1. Download or clone this repository.
 2. Open the project folder.
 3. Open `index.html` in your web browser.
-4. Explore the three demo tracks.
+4. Open a track directly:
+   - Shop: `index.html?track=shop`
+   - Family: `index.html?track=family`
+   - Moment: `index.html?track=moment`
+5. In the Family track, choose English, Hindi or Kannada on the first screen. The selected language also updates the presenter notes and stays in the URL.
 
 ## ⚠️ Disclaimer
 
