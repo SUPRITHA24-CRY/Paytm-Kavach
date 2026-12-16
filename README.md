@@ -1,63 +1,93 @@
-# Paytm Raksha 🛡️
+# Paytm Raksha 🛡️ — AI-Powered Insurance Platform
 
-### AI-Powered Insurance for Everyday India
-
-**Paytm Raksha** is a concept demo that explores how AI can make insurance more accessible, understandable and convenient for small shopkeepers, families and everyday Paytm users.
-
-## 💡 Project Overview
-
-The demo showcases three insurance solutions:
-
-### 1. AI-Powered Shop Insurance
-- Uses shop videos to demonstrate AI-based stock detection and estimation.
-- Estimates stock value and suggests suitable insurance coverage.
-- Helps small shopkeepers protect their business inventory.
-
-### 2. AI-Powered Family Insurance
-- Enables shopkeepers to offer insurance to their customers.
-- Provides multilingual AI assistance in English, Hindi and Kannada.
-- Explains insurance benefits, waiting periods and exclusions.
-
-### 3. Context-Aware Insurance Offers
-- Demonstrates relevant insurance offers during everyday payment activities.
-- Uses AI-based risk and relevance assessment.
-- Provides optional, one-tap insurance offers at checkout.
-
-## 🤖 Role of AI
-
-AI is the core feature of Paytm Raksha. It demonstrates:
-- Video-based stock recognition and estimation.
-- Personalized insurance recommendations.
-- Multilingual voice-based assistance.
-- Context-aware risk and offer assessment.
-
-## 🛠️ Technologies Used
-
-- HTML5
-- CSS3
-- JavaScript
-- AI concept simulations
-
-## 🚀 How to Run
-
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in your web browser.
-4. Open a track directly:
-   - Shop: `index.html?track=shop`
-   - Family: `index.html?track=family`
-   - Moment: `index.html?track=moment`
-5. In the Family track, choose English, Hindi or Kannada on the first screen. The selected language also updates the presenter notes and stays in the URL.
-
-## ⚠️ Disclaimer
-
-This is a concept demonstration. All customer details, prices, stock detection, AI results, insurance policies and payment interactions are sample or simulated values. It does not provide actual insurance coverage or process real payments.
-
-## 📌 Project Status
-
-Interactive Prototype – Demo Version
+**Paytm Raksha** is a full-stack AI-powered micro-insurance platform built for Indian kirana merchants, families, and everyday digital payments. It preserves and upgrades the original 3-track walkthrough (`Shop`, `Family`, `Moment`) into a production-structured Express + Supabase/Local JSON fintech application with Insurance Wallet, AI Claim Management, Razorpay Test Mode support, and an RBAC-protected Admin Console.
 
 ---
 
-**Paytm Raksha | Making Insurance Accessible Through AI**
+## ✨ Key Modules & Features
 
+1. **Fintech Dashboard & Presenter Walkthrough Mode**
+   - Modern Paytm-inspired Navy/White/Cyan UI with live system mode indicators (`Live` vs `Simulation`).
+   - KPI overview, active policies, coverage & AI safeguard charts, recent transactions, claims tracking, and a docked **Raksha AI Assistant**.
+   - **Presenter Mode** toggle preserves the original dual-column Presenter Notes + interactive Smartphone Mockup (`?track=shop|family|moment&lang=en|hi|kn&mode=presenter`).
+
+2. **1. AI-Powered Shop Insurance (`?track=shop`)**
+   - Upload shop photos or walkthrough videos with live preview and client-side `<canvas>` video frame extraction.
+   - Server-side Vision AI integration (Gemini / OpenAI when configured) or clearly labelled Simulation Mode.
+   - **Interactive Editable Inventory Dashboard**: edit detected item names, categories, quantities, unit prices, add/remove rows, recalculate Total Stock Valuation live, and compare **AI-Sized Cover** vs **Fixed ₹2L Plan** with explicit under-insurance warnings and exclusions.
+
+3. **2. AI Family Insurance Assistant (`?track=family`)**
+   - Multilingual UI & AI responses in **English**, **Hindi (हिन्दी)**, and **Kannada (ಕನ್ನಡ)**.
+   - POSP shopkeeper certification badge, custom conversational Q&A, Web Speech-to-Text & Text-to-Speech.
+   - **Policy PDF Upload & Analyzer** (`pdf-parse`) extracting coverages, exclusions, waiting periods, eligibility, and claim checklists, grounding subsequent AI answers strictly on approved terms.
+
+4. **3. Context-Aware Insurance Engine (`?track=moment`)**
+   - Evaluates transactions with Risk (0–100) and Relevance (0–100) scores plus full explainability.
+   - **Ethical Safeguards**: strictly suppresses offers during medical/hospital payments, enforces weekly frequency caps and 3-ignored-offers cooldowns, and **never auto-adds** insurance to checkout.
+
+5. **Insurance Wallet & AI Claim Management**
+   - View active policies, renewal reminders (within 45 days), payment history, and download policy summaries.
+   - Start claims, upload supporting PDF/image documents, extract key fields automatically, detect missing checklist documents, and track claim progress (AI assists preparation; insurer decides approval).
+
+6. **Admin & Compliance Console (RBAC)**
+   - Role-gated (`/api/admin/*`) dashboard for user management, shopkeeper POSP verification, AI recommendation analytics, suspicious activity alerts, and audit logs.
+
+---
+
+## 🚀 Setup & Running Locally
+
+### Prerequisites
+- **Node.js 20+** (tested on Node v24.22.1)
+
+### 1. Install Dependencies
+```bash
+cd Paytm-Raksha-main
+npm install
+```
+
+### 2. Configure Environment (Optional)
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+- If you leave API keys blank, the app runs out-of-the-box in **Simulation Mode** with a local JSON persistence store (`data/store.json`).
+- Add `GEMINI_API_KEY` or `OPENAI_API_KEY` for live Vision & Chat AI.
+- Add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and run `supabase/schema.sql` in your Supabase SQL Editor to connect PostgreSQL & Storage.
+- Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for Razorpay Test Mode checkout & HMAC signature verification.
+
+### 3. Start the Server
+```bash
+npm start
+```
+Open **http://localhost:3000** in your browser.
+- Direct module URLs:
+  - `http://localhost:3000/?track=shop`
+  - `http://localhost:3000/?track=family&lang=hi`
+  - `http://localhost:3000/?track=moment`
+  - `http://localhost:3000/?mode=presenter`
+
+### 4. Run Automated QA Tests
+```bash
+npm test
+```
+
+---
+
+## 👤 Demo Personas
+All seeded demo accounts use password `RakshaDemo@2026` (or use the **Quick Demo Personas** switcher in the Sign In modal):
+- **Customer:** `lakshmi@family.demo` (`customer`)
+- **Shopkeeper / Merchant:** `ramesh@kirana.demo` (`merchant`)
+- **Compliance Admin:** `admin@paytmraksha.demo` (`admin`)
+
+---
+
+## 🔍 Real vs. Simulated Capabilities
+
+| Capability | Without External Keys (Default) | With `.env` Credentials Configured |
+|---|---|---|
+| Backend API, Auth (scrypt + HMAC), RBAC, Audit Logs | **Real** (Node.js + Express + `data/store.json`) | **Real** (+ Supabase sync via `supabase/schema.sql`) |
+| Shop Media Upload, Preview, Frame Capture, Editable Valuation | **Real** file handling; **Simulated** AI item detection (clearly labelled) | **Real** Vision AI via Gemini / OpenAI |
+| Family Policy PDF Parsing & Multilingual Q&A | **Real** PDF text extraction (`pdf-parse`); **Grounded Local Simulator** Q&A | **Real** LLM Q&A grounded in approved terms & PDF |
+| Context Engine Scoring, Medical Safeguard, Frequency Cap | **Real** rule & scoring engine | **Real** |
+| Insurance Wallet, Policy Download, Claim Checklist & Extraction | **Real** persistence, text extraction & checklist tracking | **Real** (+ Supabase Storage upload) |
+| Payments & Partner Verification | **Simulated** checkout & failure handling (no real money) | **Real** Razorpay Test Mode order & HMAC verification; partner issuance check remains demo |
