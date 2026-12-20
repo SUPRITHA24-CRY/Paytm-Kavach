@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Paytm Raksha — AI-Powered Insurance Platform</title>
+  <title>Paytm Kavach — AI-Powered Insurance Platform</title>
   <meta name="theme-color" content="#06265a">
-  <meta name="description" content="Paytm Raksha: AI-powered insurance platform for Indian kirana shops, families, and context-aware everyday protection.">
+  <meta name="description" content="Paytm Kavach: AI-powered insurance platform for Indian kirana shops, families, and context-aware everyday protection.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
@@ -17,7 +17,7 @@
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">₹</div>
           <div>
-            <div class="brand-title">Paytm <span>Raksha</span></div>
+            <div class="brand-title">Paytm <span>Kavach</span></div>
             <div class="brand-sub">AI-Powered Insurance for Everyday India</div>
           </div>
         </div>
@@ -47,9 +47,9 @@
 
       <nav class="nav-tabs hidden" role="tablist" aria-label="Main navigation" id="mainNav">
         <button type="button" class="nav-tab" data-route="dashboard" aria-selected="true">Dashboard</button>
-        <button type="button" class="nav-tab" data-route="shop" aria-selected="false">1. Shop AI</button>
-        <button type="button" class="nav-tab" data-route="family" aria-selected="false">2. Family AI</button>
-        <button type="button" class="nav-tab" data-route="moment" aria-selected="false">3. Context Engine</button>
+        <button type="button" class="nav-tab" data-route="shop" aria-selected="false">Shop Insurance</button>
+        <button type="button" class="nav-tab" data-route="family" aria-selected="false">Family Coverage</button>
+        <button type="button" class="nav-tab" data-route="moment" aria-selected="false">Accident & Trip</button>
         <button type="button" class="nav-tab" data-route="wallet" aria-selected="false">Insurance Wallet</button>
         <button type="button" class="nav-tab" data-route="claims" aria-selected="false">AI Claims</button>
         <button type="button" class="nav-tab" data-route="admin" aria-selected="false">Admin</button>
@@ -58,26 +58,27 @@
   </header>
 
   <main class="app-shell" id="appRoot">
-    <div class="card">Loading Paytm Raksha workspace…</div>
+    <div class="card">Loading Paytm Kavach workspace…</div>
   </main>
 
   <!-- Mobile Payment-App Bottom Navigation (visible when logged in on small screens) -->
   <nav class="mobile-bottom-nav hidden" id="mobileBottomNav" aria-label="Mobile quick navigation">
     <button type="button" data-route="dashboard" aria-selected="true"><span>🏠</span><span>Home</span></button>
-    <button type="button" data-route="shop" aria-selected="false"><span>🏪</span><span>Shop AI</span></button>
-    <button type="button" data-route="moment" aria-selected="false"><span>⚡</span><span>Pay AI</span></button>
+    <button type="button" data-route="shop" aria-selected="false"><span>🏪</span><span>Shop</span></button>
+    <button type="button" data-route="moment" aria-selected="false"><span>⚡</span><span>Accident</span></button>
     <button type="button" data-route="wallet" aria-selected="false"><span>💳</span><span>Wallet</span></button>
     <button type="button" data-route="claims" aria-selected="false"><span>📄</span><span>Claims</span></button>
+    <button type="button" data-route="admin" aria-selected="false"><span>🔐</span><span>Admin</span></button>
   </nav>
 
-  <!-- Floating AI Raksha Quick Assistant -->
+  <!-- Floating AI Kavach Quick Assistant -->
   <button type="button" class="fab-assistant" id="fabAssistantBtn" aria-expanded="false">
-    <span>Ask Raksha AI</span>
+    <span>Ask Kavach AI</span>
   </button>
-  <div class="drawer-assistant hidden" id="assistantDrawer" role="dialog" aria-label="Raksha AI Quick Assistant">
+  <div class="drawer-assistant hidden" id="assistantDrawer" role="dialog" aria-label="Kavach AI Quick Assistant">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <div>
-        <strong style="color:var(--navy)">Raksha AI Assistant</strong>
+        <strong style="color:var(--navy)">Kavach AI Assistant</strong>
         <div class="mute" style="font-size:12px">Grounded in approved policy terms</div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" id="closeDrawerBtn">Close</button>
@@ -107,6 +108,8 @@
   <script src="/js/api.js"></script>
   <script src="/js/i18n.js"></script>
   <script src="/js/auth_pages.js"></script>
+  <script src="/js/fx.js"></script>
+  <script src="/js/charts.js"></script>
   <script src="/js/presenter.js"></script>
   <script src="/js/dashboard.js"></script>
   <script src="/js/shop.js"></script>

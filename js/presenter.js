@@ -42,7 +42,7 @@ window.RakshaPresenter = (() => {
       lede: 'A Paytm user makes everyday payments. The AI offers cover only when the risk is real, and stays silent the rest of the time.',
       pilot: { h: 'Pilot: 50,000 in-app offers', rows: [['Target', 1, '#00baf2', '1% buy'], ['Kill below', 0.3, '#ffb100', '0.3%']], p: 'Pass if at least 1% of shown offers convert.' },
       steps: [
-        { n: 'Pick a moment', see: "The user's recent payments. Tap each one to see whether Raksha would speak up.", ai: 'Scores each moment for real risk and relevance, and suppresses offers during medical payments.' },
+        { n: 'Pick a moment', see: "The user's recent payments. Tap each one to see whether Kavach would speak up.", ai: 'Scores each moment for real risk and relevance, and suppresses offers during medical payments.' },
         { n: 'Checkout offer', see: 'The bus checkout with one optional card: accident cover for this trip for ₹9, not pre-ticked.', ai: 'Prices cover for this trip only and keeps the offer to one line.' },
         { n: 'Covered', see: 'Ticket and cover confirmed together; the policy expires when the trip ends.', ai: 'Learns from response; backs off for 30 days after 3 ignored offers.' }
       ]
@@ -129,13 +129,13 @@ window.RakshaPresenter = (() => {
           <div class="c hero"><h4>Your shop stock is not insured</h4><p>About ${inr(3800)} worth of stock is sold every hour. Cover starts at about ₹4 a day.</p><button class="pb" data-p-go="1">Check my cover</button></div>
           <div class="c"><h4>Settlements</h4><p>${inr(16950)} settled to bank at 9:00 PM</p></div></div>`;
       } else if (st === 1) {
-        scrHtml = bar('Film your shop', 'Raksha · Step 1 of 3') + `<div class="body">
+        scrHtml = bar('Film your shop', 'Kavach · Step 1 of 3') + `<div class="body">
           <div class="cam">${shopArt()}</div>
           <div class="c" style="margin-top:10px"><h4>Walk slowly past every shelf</h4><p>About 30 seconds. Nothing uploads until you tap.</p>
           <button class="pb" data-p-sample="1">Use sample shop video</button>
           ${sh.src ? `<div class="alert ok">Selected: ${esc(sh.src)}</div>` : ''}</div></div>`;
       } else if (st === 2) {
-        scrHtml = bar('Scanning your shop', 'Raksha · Step 2 of 3') + `<div class="body">
+        scrHtml = bar('Scanning your shop', 'Kavach · Step 2 of 3') + `<div class="body">
           <div class="cam" id="pCam">${shopArt()}<div class="scan-beam"></div></div>
           <div class="progress-track" style="margin:10px 0"><div class="progress-fill" id="pPg" style="width:0%"></div></div>
           <div class="c"><h4 id="pSct">Looking at shelves…</h4><div id="pFound"></div></div></div>`;
@@ -143,7 +143,7 @@ window.RakshaPresenter = (() => {
         const ai = sh.plan === 'ai';
         const sum = ai ? 400000 : 200000;
         const prem = ai ? 1480 : 999;
-        scrHtml = bar('Your cover estimate', 'Raksha · Step 3 of 3') + `<div class="body">
+        scrHtml = bar('Your cover estimate', 'Kavach · Step 3 of 3') + `<div class="body">
           <div class="c"><p>Stock and fittings found</p><div style="font-size:24px;font-weight:800">${inr(stockTotal)}</div>
           ${stock.map((r) => `<div class="row-kv"><span>${esc(r[0])} <small class="mute">× ${r[1]}</small></span><b>${inr(r[2])}</b></div>`).join('')}
           <div class="alert ok">Matches Paytm sales: ${inr(460000)}/mo</div></div>
@@ -153,14 +153,14 @@ window.RakshaPresenter = (() => {
           <button class="pb" data-p-go="4">Continue</button></div></div>`;
       } else if (st === 4) {
         const p = sh.plan === 'ai' ? 1480 : 999;
-        scrHtml = bar('Confirm and pay', 'Raksha') + `<div class="body">
+        scrHtml = bar('Confirm and pay', 'Kavach') + `<div class="body">
           <div class="c"><h4>Before you pay</h4>
           <label class="check-row"><input type="checkbox" data-p-ck="c1" ${sh.c1 ? 'checked' : ''}>I have read the exclusions.</label>
           <label class="check-row"><input type="checkbox" data-p-ck="c2" ${sh.c2 ? 'checked' : ''}>I agree to share shop video & payment summary.</label></div>
           <div class="c"><div class="row-kv"><span>Total</span><b>${inr(p)}</b></div>
           <button class="pb" data-p-go="5" ${sh.c1 && sh.c2 ? '' : 'disabled'}>Pay ${inr(p)} (Demo)</button></div></div>`;
       } else {
-        scrHtml = bar('You are covered', 'Raksha') + `<div class="body">
+        scrHtml = bar('You are covered', 'Kavach') + `<div class="body">
           <div class="c hero"><p>Policy RK-SH-2612-0481</p><div style="font-size:26px;font-weight:800">${inr(sh.plan === 'ai' ? 400000 : 200000)}</div><p>Fire, burglary & flood · valid to Dec 2027</p></div>
           <div class="c"><h4>Stock proof saved</h4><div class="row-kv"><span>Items counted</span><b>283</b></div><div class="row-kv"><span>Fingerprint</span><b>a91f…7c2e</b></div></div></div>`;
       }
@@ -207,7 +207,7 @@ window.RakshaPresenter = (() => {
         const x = TX.find((v) => v.id === m.tx);
         scrHtml = bar('Payment history', 'Paytm') + `<div class="body">
           ${TX.map((tx) => `<button class="tx" data-p-tx="${tx.id}" aria-pressed="${tx.id === m.tx}"><span class="ic" style="background:${tx.ic}">${tx.l}</span><div><b>${esc(tx.t)}</b><br><small class="mute">${esc(tx.s)}</small></div></button>`).join('')}
-          ${x ? (x.offer ? `<div class="c hero"><h4>Raksha offers cover here</h4><p>${esc(x.why)}</p><button class="pb" data-p-go="1">See checkout</button></div>` : `<div class="c"><h4>Raksha stays silent</h4><p>${esc(x.why)}</p></div>`) : ''}</div>`;
+          ${x ? (x.offer ? `<div class="c hero"><h4>Kavach offers cover here</h4><p>${esc(x.why)}</p><button class="pb" data-p-go="1">See checkout</button></div>` : `<div class="c"><h4>Kavach stays silent</h4><p>${esc(x.why)}</p></div>`) : ''}</div>`;
       } else if (st === 1) {
         scrHtml = bar('Bus checkout', 'Mysuru → Bengaluru · 10:30 PM') + `<div class="body">
           <div class="c"><div class="row-kv"><span>Seat 14A, sleeper</span><b>${inr(450)}</b></div><div class="row-kv"><span>Accident cover</span><b>${m.added ? '₹9' : '—'}</b></div><div class="row-kv"><span>Total</span><b>${inr(450 + (m.added ? 9 : 0))}</b></div></div>
@@ -217,7 +217,7 @@ window.RakshaPresenter = (() => {
       } else {
         scrHtml = bar('Booking confirmed', 'Paytm Travel') + `<div class="body">
           <div class="c hero"><p>Seat 14A · 10:30 PM</p><div style="font-size:22px;font-weight:800">Mysuru → Bengaluru</div></div>
-          ${m.added ? '<div class="c"><h4>You are covered tonight</h4><div class="row-kv"><span>Accident cover</span><b>₹2,00,000</b></div><p>Policy RK-MO-2612-90231</p></div>' : '<div class="c"><h4>No cover added</h4><p>Raksha will not ask again on this trip.</p></div>'}</div>`;
+          ${m.added ? '<div class="c"><h4>You are covered tonight</h4><div class="row-kv"><span>Accident cover</span><b>₹2,00,000</b></div><p>Policy RK-MO-2612-90231</p></div>' : '<div class="c"><h4>No cover added</h4><p>Kavach will not ask again on this trip.</p></div>'}</div>`;
       }
     }
 
@@ -228,9 +228,9 @@ window.RakshaPresenter = (() => {
           <p>Original 3-track interactive walkthrough preserved and synced with EN / HI / KN localization.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn ${T === 0 ? 'btn-navy' : 'btn-secondary'}" data-p-track="0">1. Shop</button>
-          <button type="button" class="btn ${T === 1 ? 'btn-navy' : 'btn-secondary'}" data-p-track="1">2. Family</button>
-          <button type="button" class="btn ${T === 2 ? 'btn-navy' : 'btn-secondary'}" data-p-track="2">3. Moment</button>
+          <button type="button" class="btn ${T === 0 ? 'btn-navy' : 'btn-secondary'}" data-p-track="0">Shop</button>
+          <button type="button" class="btn ${T === 1 ? 'btn-navy' : 'btn-secondary'}" data-p-track="1">Family</button>
+          <button type="button" class="btn ${T === 2 ? 'btn-navy' : 'btn-secondary'}" data-p-track="2">Accident & Trip</button>
         </div>
       </div>
 

@@ -50,8 +50,29 @@ window.RakshaWallet = (() => {
                   <div class="mute" style="font-size:12.5px;margin-bottom:10px">${esc(pol.policyNumber)} · ${esc(pol.insurerName)}</div>
 
                   <div class="row-kv"><span>Coverage Amount</span><b>${inr(pol.coverageAmountInr)}</b></div>
-                  <div class="row-kv"><span>Premium</span><b>${inr(pol.premiumAmountInr)}</b></div>
+                  <div class="row-kv"><span>Premium</span><b>${inr(pol.premiumAmountInr)}/yr</b></div>
+                  ${pol.metadata?.paymentPlan === 'soundbox_daily' ? (() => {
+                    const daysPaid = Math.min(365, Math.max(1, Math.floor((Date.now() - new Date(pol.issuedAt).getTime()) / 86400000) + 1));
+                    const daily = Number(pol.metadata.dailyDeductionInr) || 0;
+                    return `<div class="soundbox-plan"><strong>Daily Soundbox deduction</strong>
+                      <div class="row-kv"><span>Per day</span><b>₹${daily.toFixed(2)}</b></div>
+                      <div class="row-kv"><span>Days covered so far</span><b>${daysPaid} of 365</b></div>
+                      <div class="row-kv"><span>Deducted so far</span><b>₹${(daysPaid * daily).toFixed(2)}</b></div>
+                      <div class="mute" style="font-size:11.5px">Next deduction: tomorrow from your Soundbox collections (demo schedule, no real money).</div></div>`;
+                  })() : ''}
+                  <div class="row-kv"><span>Status</span><b>${esc(String(pol.status || '').toUpperCase())}</b></div>
+                  <div class="row-kv"><span>Purchased</span><b>${pol.issuedAt ? esc(new Date(pol.issuedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })) : '—'}</b></div>
                   <div class="row-kv"><span>Renewal Date</span><b>${esc(pol.renewalDate)}</b></div>
+                  ${pol.metadata?.inventoryRecordId ? `
+                    <div class="verify-record">
+                      <strong>Inventory verification record</strong>
+                      <div class="row-kv"><span>Verified stock value</span><b>${inr(pol.metadata.verifiedValuationInr)}</b></div>
+                      <div class="row-kv"><span>Stock lines / units</span><b>${Number(pol.metadata.stockLines) || 0} / ${Number(pol.metadata.itemsCounted) || 0}</b></div>
+                      <div class="row-kv"><span>Stock proof date</span><b>${pol.metadata.stockProofDate ? esc(new Date(pol.metadata.stockProofDate).toLocaleString('en-IN')) : '—'}</b></div>
+                      <div class="row-kv"><span>Scan method</span><b>${esc({ live_ai: 'Live AI scan', manual_entry: 'Manual entry', simulation: 'Sample data' }[pol.metadata.scanMode] || pol.metadata.scanMode || '—')}</b></div>
+                      <div class="row-kv"><span>Fingerprint</span><code>${esc(pol.metadata.videoFingerprint || '—')}</code></div>
+                      <div class="row-kv"><span>Payment</span><b>${esc(pol.metadata.gateway === 'razorpay_test' ? 'Razorpay Test Mode' : 'Demo simulation')} · no real money</b></div>
+                    </div>` : ''}
                   <div class="row-kv"><span>Partner Ref</span><code>${esc(pol.partnerVerificationRef || 'Verified')}</code></div>
 
                   <div class="alert info" style="font-size:12.5px">
@@ -62,12 +83,12 @@ window.RakshaWallet = (() => {
                     <button type="button" class="btn btn-navy btn-sm" style="flex:1" data-download-pol="${esc(pol.id)}" data-pol-num="${esc(pol.policyNumber)}">
                       Download Policy Info
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-wallet-nav="claims">Claim</button>
+                    <button type="button" class="btn btn-acc btn-sm" data-file-claim="${esc(pol.id)}">File a Claim</button>
                   </div>
                 </div>
               `).join('')}
             </div>
-          ` : '<p class="mute">No active policies for this account yet. Complete a purchase in Shop, Family, or Context Engine.</p>'}
+          ` : '<p class="mute">No active policies for this account yet.</p>'}
         </div>
 
         <div class="grid grid-2">
@@ -101,6 +122,13 @@ window.RakshaWallet = (() => {
 
       root.querySelectorAll('[data-wallet-nav]').forEach((btn) => {
         btn.addEventListener('click', () => app.navigate(btn.dataset.walletNav));
+      });
+
+      root.querySelectorAll('[data-file-claim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sessionStorage.setItem('raksha_claim_policy', btn.dataset.fileClaim);
+          app.navigate('claims');
+        });
       });
 
       root.querySelectorAll('[data-download-pol]').forEach((btn) => {

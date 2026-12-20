@@ -1,4 +1,6 @@
-# Paytm Raksha 🛡️ — AI-Powered Insurance Platform
+# Paytm Kavach 🛡️ — AI-Powered Insurance Platform
+
+> **Quick start:** `cp .env.example .env`, put your `GEMINI_API_KEY` in `.env` (default model `gemini-3.5-flash-lite`), then `npm install`, `npm run reset-demo`, `npm start`, and open http://localhost:3000 (full view) or http://localhost:3000/?pitch=1 (shop-only pitch view). Demo password for every persona: `RakshaDemo@2026`. See `CHANGES-PITCH-ROUND.md` for everything added for the hackathon.
 
 **Paytm Raksha** is a full-stack AI-powered micro-insurance platform built for Indian kirana merchants, families, and everyday digital payments. It preserves and upgrades the original 3-track walkthrough (`Shop`, `Family`, `Moment`) into a production-structured Express + Supabase/Local JSON fintech application with Insurance Wallet, AI Claim Management, Razorpay Test Mode support, and an RBAC-protected Admin Console.
 

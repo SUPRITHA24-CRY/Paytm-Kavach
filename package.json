@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/api.test.js"
+    "test": "node --test tests/api.test.js",
+    "reset-demo": "node -e \"require('fs').rmSync('data/store.json',{force:true});console.log('Demo data reset. Start the server to reseed.')\""
   },
   "keywords": [
     "paytm",

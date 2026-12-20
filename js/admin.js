@@ -9,6 +9,7 @@ window.RakshaAdmin = (() => {
       const lang = app.lang || 'en';
       const m = data.metrics;
       const r = data.recStats;
+      const usersById = new Map(data.users.map((user) => [user.id, user]));
 
       root.innerHTML = `
         <div class="section-head">
@@ -75,6 +76,44 @@ window.RakshaAdmin = (() => {
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:18px">
+          <h3>Admin Claim Review & Decision</h3>
+          <div class="alert info"><strong>Admin action:</strong> Review each complete claim and choose whether to approve or reject it here. This demo portal records an admin decision; it is not a real insurer decision or payment confirmation.</div>
+          ${data.claims.length ? data.claims.map((claim) => {
+            const customer = usersById.get(claim.userId);
+            const canDecide = claim.status === 'under_insurer_review' && !(claim.missingDocuments || []).length;
+            const statusClass = claim.status === 'rejected' ? 'danger'
+              : ['approved', 'settled'].includes(claim.status) ? 'ok' : 'warn';
+            return `
+              <div class="card" data-admin-claim="${esc(claim.id)}" style="margin-top:10px">
+                <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                  <div>
+                    <strong>${esc(claim.claimNumber)}</strong> · ${esc(customer?.fullName || 'Customer')}
+                    <div class="mute">${esc(claim.incidentSummary)} · Claimed ${inr(claim.claimedAmountInr)}</div>
+                  </div>
+                  <span class="badge ${statusClass}">${esc(claim.status.replace(/_/g, ' ').toUpperCase())}</span>
+                </div>
+                ${canDecide ? `
+                  <div class="card" style="margin-top:10px;border:2px solid var(--cyan)">
+                    <div class="alert warn"><strong>Admin decision required:</strong> Should this claim be approved?</div>
+                    <div class="field" style="margin:10px 0">
+                      <label>Admin review note</label>
+                      <textarea class="input" data-claim-decision-note rows="2" minlength="5" maxlength="500" required placeholder="Explain the reason for this decision"></textarea>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-primary btn-sm" data-claim-decision="approved">Approve Claim</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-claim-decision="rejected">Reject Claim</button>
+                    </div>
+                  </div>
+                ` : claim.decisionNote ? `
+                  <div class="mute" style="margin-top:8px">Admin decision note: ${esc(claim.decisionNote)}</div>
+                  <div class="mute" style="font-size:12px">Recorded ${esc(claim.decisionAt?.slice(0, 19).replace('T', ' ') || '')}</div>
+                ` : `<div class="mute" style="margin-top:8px">${(claim.missingDocuments || []).length ? 'Waiting for required documents.' : 'No decision action for this status.'}</div>`}
+              </div>
+            `;
+          }).join('') : '<p class="mute">No claims have been filed.</p>'}
+        </div>
+
         <div class="grid grid-2">
           <div class="card">
             <h3>User Management</h3>
@@ -100,17 +139,27 @@ window.RakshaAdmin = (() => {
           </div>
 
           <div class="card">
-            <h3>Recent Audit Logs</h3>
+            <h3>Login, Insurance & Claim Audit Log</h3>
             <div style="max-height:310px;overflow-y:auto">
-              ${data.auditLogs.map((l) => `
+              ${data.auditLogs.map((l) => {
+                const actionLabel = l.action === 'USER_LOGGED_IN' ? 'Successful login'
+                  : l.action === 'CUSTOMER_INSURANCE_APPROVED' ? 'Customer approved insurance purchase'
+                    : l.action.replace(/_/g, ' ');
+                const detail = l.action === 'CUSTOMER_INSURANCE_APPROVED'
+                  ? `${l.details.productTitle || 'Insurance policy'} · Policy ${l.details.policyNumber || ''} · Premium ${inr(l.details.premiumAmountInr)} · Cover ${inr(l.details.coverageAmountInr)}`
+                  : l.action === 'USER_LOGGED_IN'
+                    ? `${l.actorEmail || ''} · ${l.details.role || ''}`
+                    : JSON.stringify(l.details);
+                return `
                 <div class="row-kv" style="font-size:12.5px">
                   <div>
-                    <strong>${esc(l.action)}</strong>
-                    <div class="mute">${esc(l.resourceType)} · ${esc(l.createdAt.slice(0, 19).replace('T', ' '))}</div>
+                    <strong>${esc(actionLabel)}</strong>
+                    <div class="mute">${esc(l.actorName || 'System')} · ${esc(l.createdAt.slice(0, 19).replace('T', ' '))}</div>
+                    <div class="mute">${esc(detail)}</div>
                   </div>
                   <span class="badge ${l.severity === 'alert' ? 'danger' : l.severity === 'warning' ? 'warn' : ''}">${esc(l.severity)}</span>
                 </div>
-              `).join('')}
+              `;}).join('')}
             </div>
           </div>
         </div>
@@ -140,6 +189,30 @@ window.RakshaAdmin = (() => {
             render(root, app);
           } catch (err) {
             toast(err.message, 'error');
+          }
+        });
+      });
+
+      root.querySelectorAll('[data-claim-decision]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const claimCard = btn.closest('[data-admin-claim]');
+          const note = claimCard.querySelector('[data-claim-decision-note]').value.trim();
+          if (note.length < 5) {
+            toast('Enter an insurer decision note of at least 5 characters.', 'error');
+            return;
+          }
+
+          claimCard.querySelectorAll('[data-claim-decision]').forEach((action) => { action.disabled = true; });
+          try {
+            await patch(`/api/admin/claims/${encodeURIComponent(claimCard.dataset.adminClaim)}/decision`, {
+              decision: btn.dataset.claimDecision,
+              note
+            });
+            toast(`Admin decision recorded: ${btn.dataset.claimDecision}.`, 'ok');
+            render(root, app);
+          } catch (err) {
+            toast(err.message, 'error');
+            claimCard.querySelectorAll('[data-claim-decision]').forEach((action) => { action.disabled = false; });
           }
         });
       });

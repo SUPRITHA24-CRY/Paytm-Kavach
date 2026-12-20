@@ -3,24 +3,32 @@ window.RakshaAuthPages = (() => {
 
   const COPY = {
     en: {
-      badge: 'Paytm Raksha · UPI & Protection Ecosystem',
-      heroTitle: 'Simple protection built right into everyday payments',
-      heroSub: 'Scan shop stock with AI, explain family health cover in English, हिन्दी, or ಕನ್ನಡ, and get ethical one-tap trip cover—never auto-added to your UPI bill.',
-      signInCta: 'Login to Paytm Raksha',
-      registerCta: 'Create New Account',
-      tracksTitle: 'Everything in One Payment & Insurance App',
-      t1Title: 'Shop Stock AI',
-      t1Desc: '30-sec shop scan with editable inventory and fire/burglary cover sized to real stock.',
-      t2Title: 'Family Counter AI',
-      t2Desc: 'Voice & PDF policy assistant in EN/HI/KN with clear waiting-period & exclusion flags.',
-      t3Title: 'Smart Checkout Cover',
-      t3Desc: 'Context-aware ₹9 transit cover at checkout; strictly silent during hospital payments.',
-      extraTitle: 'Trusted Fintech Architecture',
-      e1: 'Insurance Wallet with renewal alerts & downloadable policy summaries',
-      e2: 'AI Claim Assistant with PDF extraction & missing document checks',
-      e3: 'Razorpay Test Mode / Simulation checkout & DPDP consent audit logs',
+      badge: 'Paytm Kavach · Insurance made clearer',
+      heroTitle: 'Your life is not one-size-fits-all.',
+      heroSub: 'A shop owner’s stock. A family’s protection. A journey’s accident cover. Explore each in its own place, without mixing one into another.',
+      signInCta: 'Sign In',
+      registerCta: 'Create Account',
+      tracksTitle: 'Choose cover that fits your needs',
+      tracksLabel: 'Coverage options',
+      tracksSub: 'Separate experiences for shop owners, families, and travelers.',
+      t1Tag: 'FOR SHOP OWNERS',
+      t1Title: 'Shop Stock Protection',
+      t1Desc: 'Review an editable stock estimate and explore fire and burglary cover for your shop.',
+      t2Tag: 'FOR FAMILIES',
+      t2Title: 'Family Protection',
+      t2Desc: 'Understand benefits, waiting periods, exclusions, and claim documents with a voice and policy assistant.',
+      t3Tag: 'FOR TRAVELERS',
+      t3Title: 'Optional Trip Protection',
+      t3Desc: 'Explore accident cover for eligible journeys. It is never added without your consent.',
+      proof1: 'Clear coverage information',
+      proof2: 'Your choice at checkout',
+      proof3: 'English · हिन्दी · ಕನ್ನಡ',
+      extraTitle: 'Clear information. Your choice.',
+      e1: 'View policy summaries and keep track of renewal dates.',
+      e2: 'Prepare claim documents with a checklist. The insurer makes the final decision.',
+      e3: 'Review consent and payment details before purchase. Checkout is a demo.',
       backLanding: '← Back to Welcome',
-      loginHeading: 'Login to Paytm Raksha',
+      loginHeading: 'Login to Paytm Kavach',
       loginSub: 'Enter your +91 mobile number or email to open your UPI & Insurance home.',
       tabSignIn: 'Login',
       tabRegister: 'Create Account',
@@ -28,24 +36,32 @@ window.RakshaAuthPages = (() => {
       demoSub: 'Manual password for demo accounts: RakshaDemo@2026'
     },
     hi: {
-      badge: 'Paytm Raksha · UPI और बीमा मंच',
-      heroTitle: 'रोज़मर्रा के भुगतान के साथ आसान और भरोसेमंद सुरक्षा',
-      heroSub: 'AI से दुकान का स्टॉक स्कैन करें, अंग्रेज़ी/हिन्दी/कನ್ನಡ में परिवार कवर समझें, और चेकआउट पर नैतिक सुरक्षा पाएं।',
-      signInCta: 'Paytm Raksha में लॉगिन करें',
-      registerCta: 'नया खाता बनाएँ',
-      tracksTitle: 'एक ही पेमेंट और बीमा ऐप में सब कुछ',
-      t1Title: 'दुकान स्टॉक AI',
-      t1Desc: 'वीडियो/फ़ोटो से दुकान के स्टॉक का अनुमान और सही कवर।',
-      t2Title: 'परिवार AI सहायक',
-      t2Desc: 'EN/HI/KN में आवाज़ और पॉलिसी PDF विश्लेषण।',
-      t3Title: 'स्मार्ट चेकआउट कवर',
-      t3Desc: 'यात्रा पर ₹9 कवर; अस्पताल भुगतान के समय बिल्कुल शांत।',
-      extraTitle: 'विश्वसनीय फिनटेक सुरक्षा',
-      e1: 'बीमा वॉलेट, नवीनीकरण अलर्ट और पॉलिसी सारांश डाउनलोड',
-      e2: 'दस्तावेज़ पहचान और छूटे कागज़ात बताने वाला AI क्लेम',
-      e3: 'Razorpay टेस्ट / सिमुलेशन भुगतान और DPDP सहमति लॉग',
+      badge: 'Paytm Kavach · बीमा अब और स्पष्ट',
+      heroTitle: 'हर ज़िंदगी अलग है। सुरक्षा भी।',
+      heroSub: 'दुकान का स्टॉक, परिवार की सुरक्षा और यात्रा का दुर्घटना कवर—हर ज़रूरत के लिए अलग अनुभव, बिना किसी कवर को मिलाए।',
+      signInCta: 'लॉगिन करें',
+      registerCta: 'खाता बनाएँ',
+      tracksTitle: 'अपनी ज़रूरत के अनुसार कवर चुनें',
+      tracksLabel: 'कवरेज विकल्प',
+      tracksSub: 'दुकानदारों, परिवारों और यात्रियों के लिए अलग अनुभव।',
+      t1Tag: 'दुकानदारों के लिए',
+      t1Title: 'दुकान के स्टॉक की सुरक्षा',
+      t1Desc: 'अपने स्टॉक का अनुमान देखें और दुकान के लिए आग व चोरी के कवर को समझें।',
+      t2Tag: 'परिवारों के लिए',
+      t2Title: 'परिवार की सुरक्षा',
+      t2Desc: 'आवाज़ और पॉलिसी सहायक से लाभ, प्रतीक्षा अवधि, अपवाद और क्लेम दस्तावेज़ समझें।',
+      t3Tag: 'यात्रियों के लिए',
+      t3Title: 'वैकल्पिक यात्रा सुरक्षा',
+      t3Desc: 'योग्य यात्राओं के लिए दुर्घटना कवर देखें। आपकी सहमति के बिना यह नहीं जुड़ता।',
+      proof1: 'कवर की स्पष्ट जानकारी',
+      proof2: 'चेकआउट पर आपकी पसंद',
+      proof3: 'अंग्रेज़ी · हिन्दी · ಕನ್ನಡ',
+      extraTitle: 'स्पष्ट जानकारी। आपकी पसंद।',
+      e1: 'पॉलिसी सारांश देखें और नवीनीकरण की तारीखें जानें।',
+      e2: 'चेकलिस्ट से क्लेम दस्तावेज़ तैयार करें। अंतिम निर्णय बीमाकर्ता लेता है।',
+      e3: 'खरीदने से पहले सहमति और भुगतान विवरण देखें। चेकआउट डेमो है।',
       backLanding: '← स्वागत पेज पर लौटें',
-      loginHeading: 'Paytm Raksha लॉगिन',
+      loginHeading: 'Paytm Kavach लॉगिन',
       loginSub: 'अपना +91 मोबाइल नंबर या ईमेल दर्ज करें।',
       tabSignIn: 'लॉगिन',
       tabRegister: 'नया खाता',
@@ -53,24 +69,32 @@ window.RakshaAuthPages = (() => {
       demoSub: 'डेमो पासवर्ड: RakshaDemo@2026'
     },
     kn: {
-      badge: 'Paytm Raksha · UPI ಮತ್ತು ವಿಮಾ ವೇದಿಕೆ',
-      heroTitle: 'ದೈನಂದಿನ ಪಾವತಿಗಳೊಂದಿಗೆ ಸರಳ ಮತ್ತು ನಂಬಿಕೆಯ ರಕ್ಷಣೆ',
-      heroSub: 'AI ಮೂಲಕ ಅಂಗಡಿ ದಾಸ್ತಾನು ಸ್ಕ್ಯಾನ್, EN/HI/KN ಭಾಷೆಗಳಲ್ಲಿ ಕುಟುಂಬ ವಿಮೆ ಸಹಾಯ, ಮತ್ತು ಚೆಕ್‌ಔಟ್‌ನಲ್ಲಿ ನೈತಿಕ ವಿಮಾ ಆಯ್ಕೆ.',
-      signInCta: 'Paytm Raksha ಗೆ ಲಾಗಿನ್ ಆಗಿ',
-      registerCta: 'ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ',
-      tracksTitle: 'ಒಂದೇ ಪೇಮೆಂಟ್ ಮತ್ತು ವಿಮಾ ಆ್ಯಪ್‌ನಲ್ಲಿ ಎಲ್ಲವೂ',
-      t1Title: 'ಅಂಗಡಿ ಸ್ಟಾಕ್ AI',
-      t1Desc: 'ವೀಡಿಯೊ/ಫೋಟೋ ಮೂಲಕ ಅಂಗಡಿ ದಾಸ್ತಾನು ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಕವರ್.',
-      t2Title: 'ಕುಟುಂಬ AI ಸಹಾಯಕ',
-      t2Desc: 'EN/HI/KN ಧ್ವನಿ ಸಹಾಯ ಮತ್ತು ಪಾಲಿಸಿ PDF ವಿಶ್ಲೇಷಣೆ.',
-      t3Title: 'ಸ್ಮಾರ್ಟ್ ಚೆಕ್‌ಔಟ್ ಕವರ್',
-      t3Desc: 'ಪ್ರಯಾಣಕ್ಕೆ ₹9 ರಕ್ಷಣೆ; ಆಸ್ಪತ್ರೆ ಪಾವತಿಯಲ್ಲಿ ಯಾವುದೇ ಮಾರಾಟವಿಲ್ಲ.',
-      extraTitle: 'ನಂಬಿಕೆಯ ಫಿನ್‌ಟೆಕ್ ವಾಸ್ತುಶಿಲ್ಪ',
-      e1: 'ನವೀಕರಣ ಜ್ಞಾಪನೆ ಮತ್ತು ಡೌನ್‌ಲೋಡ್ ಸಾರಾಂಶದೊಂದಿಗೆ ವಿಮಾ ವಾಲೆಟ್',
-      e2: 'ದಾಖಲೆ ಪರಿಶೀಲನೆ ಮತ್ತು ಬಾಕಿ ಕಾಗದಪತ್ರ ತೋರಿಸುವ AI ಕ್ಲೇಮ್',
-      e3: 'Razorpay ಟೆಸ್ಟ್ / ಸಿಮ್ಯುಲೇಶನ್ ಪಾವತಿ ಮತ್ತು DPDP ಒಪ್ಪಿಗೆ ಲಾಗ್',
+      badge: 'Paytm Kavach · ವಿಮೆಯ ಸ್ಪಷ್ಟ ಮಾಹಿತಿ',
+      heroTitle: 'ಪ್ರತಿಯೊಬ್ಬರ ಬದುಕು ವಿಭಿನ್ನ. ರಕ್ಷಣೆಯೂ ಹಾಗೆಯೇ.',
+      heroSub: 'ಅಂಗಡಿಯ ಸ್ಟಾಕ್, ಕುಟುಂಬದ ರಕ್ಷಣೆ ಮತ್ತು ಪ್ರಯಾಣದ ಅಪಘಾತ ಕವರ್—ಪ್ರತಿಯೊಂದಕ್ಕೂ ಪ್ರತ್ಯೇಕ ಅನುಭವ, ಒಂದನ್ನೊಂದು ಬೆರೆಸದೆ.',
+      signInCta: 'ಲಾಗಿನ್',
+      registerCta: 'ಖಾತೆ ತೆರೆಯಿರಿ',
+      tracksTitle: 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಕವರ್ ಆಯ್ಕೆಮಾಡಿ',
+      tracksLabel: 'ಕವರ್ ಆಯ್ಕೆಗಳು',
+      tracksSub: 'ಅಂಗಡಿ ಮಾಲೀಕರು, ಕುಟುಂಬಗಳು ಮತ್ತು ಪ್ರಯಾಣಿಕರಿಗೆ ಪ್ರತ್ಯೇಕ ಅನುಭವ.',
+      t1Tag: 'ಅಂಗಡಿ ಮಾಲೀಕರಿಗೆ',
+      t1Title: 'ಅಂಗಡಿ ಸ್ಟಾಕ್ ರಕ್ಷಣೆ',
+      t1Desc: 'ಸ್ಟಾಕ್ ಅಂದಾಜು ಪರಿಶೀಲಿಸಿ; ಅಂಗಡಿಗೆ ಬೆಂಕಿ ಮತ್ತು ಕಳ್ಳತನದ ಕವರ್ ತಿಳಿಯಿರಿ.',
+      t2Tag: 'ಕುಟುಂಬಗಳಿಗೆ',
+      t2Title: 'ಕುಟುಂಬ ರಕ್ಷಣೆ',
+      t2Desc: 'ಧ್ವನಿ ಮತ್ತು ಪಾಲಿಸಿ ಸಹಾಯದಿಂದ ಪ್ರಯೋಜನಗಳು, ಕಾಯುವ ಅವಧಿ, ವಿನಾಯಿತಿಗಳು ಮತ್ತು ಕ್ಲೇಮ್ ದಾಖಲೆಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+      t3Tag: 'ಪ್ರಯಾಣಿಕರಿಗೆ',
+      t3Title: 'ಐಚ್ಛಿಕ ಪ್ರಯಾಣ ರಕ್ಷಣೆ',
+      t3Desc: 'ಅರ್ಹ ಪ್ರಯಾಣಗಳಿಗೆ ಅಪಘಾತ ಕವರ್ ನೋಡಿ. ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯಿಲ್ಲದೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.',
+      proof1: 'ಕವರ್ ಬಗ್ಗೆ ಸ್ಪಷ್ಟ ಮಾಹಿತಿ',
+      proof2: 'ಚೆಕ್‌ಔಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಆಯ್ಕೆ',
+      proof3: 'ಇಂಗ್ಲಿಷ್ · हिन्दी · ಕನ್ನಡ',
+      extraTitle: 'ಸ್ಪಷ್ಟ ಮಾಹಿತಿ. ನಿಮ್ಮ ಆಯ್ಕೆ.',
+      e1: 'ಪಾಲಿಸಿ ಸಾರಾಂಶ ನೋಡಿ ಮತ್ತು ನವೀಕರಣ ದಿನಾಂಕಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+      e2: 'ಚೆಕ್‌ಲಿಸ್ಟ್‌ನಿಂದ ಕ್ಲೇಮ್ ದಾಖಲೆ ಸಿದ್ಧಪಡಿಸಿ. ಅಂತಿಮ ನಿರ್ಧಾರ ವಿಮಾ ಸಂಸ್ಥೆಯದು.',
+      e3: 'ಖರೀದಿಗೂ ಮೊದಲು ಒಪ್ಪಿಗೆ ಮತ್ತು ಪಾವತಿ ವಿವರ ಪರಿಶೀಲಿಸಿ. ಚೆಕ್‌ಔಟ್ ಡೆಮೋ ಆಗಿದೆ.',
       backLanding: '← ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
-      loginHeading: 'Paytm Raksha ಲಾಗಿನ್',
+      loginHeading: 'Paytm Kavach ಲಾಗಿನ್',
       loginSub: 'ನಿಮ್ಮ +91 ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ನಮೂದಿಸಿ.',
       tabSignIn: 'ಲಾಗಿನ್',
       tabRegister: 'ಹೊಸ ಖಾತೆ',
@@ -82,75 +106,98 @@ window.RakshaAuthPages = (() => {
   function renderLanding(root, app) {
     const c = COPY[app.lang] || COPY.en;
     root.innerHTML = `
-      <section>
-        <div class="landing-split">
-          <div class="card hero" style="padding:30px 26px">
-            <span class="upi-chip">🛡️ ${esc(c.badge)}</span>
-            <h1 style="margin:14px 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-0.03em">${esc(c.heroTitle)}</h1>
-            <p style="margin:0 0 22px;max-width:60ch;font-size:15.5px;line-height:1.65">${esc(c.heroSub)}</p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-              <button type="button" class="btn btn-primary" id="landingSignInBtn">${esc(c.signInCta)}</button>
-              <button type="button" class="btn btn-acc" id="landingRegisterBtn">${esc(c.registerCta)}</button>
-            </div>
-            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:#cfeaff">
-              <span>✓ UPI-first Checkout</span>
-              <span>✓ Zero Pre-ticked Add-ons</span>
-              <span>✓ EN / हिन्दी / ಕನ್ನಡ</span>
-            </div>
-          </div>
-
-          <!-- Payment App Checkout Preview Card -->
-          <div class="card" style="padding:20px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-              <div style="display:flex;align-items:center;gap:10px">
-                <div class="tx-avatar" style="background:linear-gradient(135deg,#06265a,#00baf2)">₹</div>
-                <div>
-                  <strong style="color:var(--navy)">Paytm Checkout Preview</strong>
-                  <div class="mute" style="font-size:12px">Mysuru → Bengaluru · 10:30 PM</div>
-                </div>
+      <section class="landing-page">
+        <div class="landing-hero">
+          <div class="landing-hero-main">
+            <div class="landing-hero-copy">
+              <h1 class="landing-title">${esc(c.heroTitle)}</h1>
+              <p class="landing-subtitle">${esc(c.heroSub)}</p>
+              <div class="landing-actions">
+                <button type="button" class="btn btn-primary" id="landingSignInBtn">${esc(c.signInCta)}</button>
+                <button type="button" class="btn landing-secondary-btn" id="landingRegisterBtn">${esc(c.registerCta)}</button>
               </div>
-              <span class="badge ok">UPI Ready</span>
+              <div class="landing-proof-points">
+                <span><b aria-hidden="true">✓</b>${esc(c.proof1)}</span>
+                <span><b aria-hidden="true">✓</b>${esc(c.proof2)}</span>
+                <span><b aria-hidden="true">✓</b>${esc(c.proof3)}</span>
+              </div>
             </div>
 
-            <div class="card" style="padding:12px;margin-bottom:10px">
-              <div class="row-kv"><span>Sleeper Bus Ticket</span><b>₹450</b></div>
-              <div class="row-kv"><span>Optional Trip Accident Cover</span><span class="badge cyan">+₹9 (Unticked)</span></div>
-              <div class="row-kv"><strong>Total Payable</strong><strong style="color:var(--navy)">₹450</strong></div>
+            <div class="landing-constellation" aria-hidden="true">
+              <div class="landing-orbit landing-orbit-one"></div>
+              <div class="landing-orbit landing-orbit-two"></div>
+              <div class="landing-constellation-core">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M24 5 39 11v11c0 10-6.2 16.8-15 21-8.8-4.2-15-11-15-21V11l15-6Z"/><path d="m17 24 5 5 10-11"/></svg>
+                <span>KAVACH</span>
+              </div>
+              <div class="landing-orbit-node landing-node-shop">
+                <span class="landing-node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v10h16V10"/><path d="m3 9 2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M9 20v-6h6v6"/></svg></span>
+                <span>${esc(c.t1Tag)}</span>
+              </div>
+              <div class="landing-orbit-node landing-node-family">
+                <span class="landing-node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="17" cy="9" r="2.3"/><path d="M16.5 14a4.5 4.5 0 0 1 4 4.5V20"/></svg></span>
+                <span>${esc(c.t2Tag)}</span>
+              </div>
+              <div class="landing-orbit-node landing-node-trip">
+                <span class="landing-node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12"/><path d="M5 11h14M8 15h.01M16 15h.01M9 20h6"/><path d="M9 4V2m6 2V2"/></svg></span>
+                <span>${esc(c.t3Tag)}</span>
+              </div>
+              <div class="landing-constellation-caption">${esc(c.tracksSub)}</div>
             </div>
+          </div>
 
-            <div class="alert ok" style="margin-top:0;font-size:12.5px">
-              <strong>Ethical AI Rule:</strong> Cover is offered once for high-risk overnight travel—never auto-added, and silenced completely during medical bills.
+        </div>
+
+        <section class="landing-features" aria-labelledby="landingFeaturesTitle">
+          <div class="landing-section-heading">
+            <div>
+              <span class="landing-section-label">${esc(c.tracksLabel)}</span>
+              <h2 id="landingFeaturesTitle">${esc(c.tracksTitle)}</h2>
+              <p>${esc(c.tracksSub)}</p>
             </div>
           </div>
-        </div>
+          <div class="landing-feature-grid">
+            <article class="card landing-feature-card">
+              <div class="landing-feature-top">
+                <span class="landing-feature-icon shop" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v10h16V10"/><path d="m3 9 2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M9 20v-6h6v6"/></svg>
+                </span>
+                <span class="landing-feature-tag">${esc(c.t1Tag)}</span>
+              </div>
+              <h3>${esc(c.t1Title)}</h3>
+              <p>${esc(c.t1Desc)}</p>
+            </article>
+            <article class="card landing-feature-card">
+              <div class="landing-feature-top">
+                <span class="landing-feature-icon family" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="17" cy="9" r="2.3"/><path d="M16.5 14a4.5 4.5 0 0 1 4 4.5V20"/></svg>
+                </span>
+                <span class="landing-feature-tag">${esc(c.t2Tag)}</span>
+              </div>
+              <h3>${esc(c.t2Title)}</h3>
+              <p>${esc(c.t2Desc)}</p>
+            </article>
+            <article class="card landing-feature-card">
+              <div class="landing-feature-top">
+                <span class="landing-feature-icon trip" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12"/><path d="M5 11h14M8 15h.01M16 15h.01M9 20h6"/><path d="M9 4V2m6 2V2"/></svg>
+                </span>
+                <span class="landing-feature-tag">${esc(c.t3Tag)}</span>
+              </div>
+              <h3>${esc(c.t3Title)}</h3>
+              <p>${esc(c.t3Desc)}</p>
+            </article>
+          </div>
+        </section>
 
-        <h2 style="margin:6px 0 12px;color:var(--navy);font-size:21px">${esc(c.tracksTitle)}</h2>
-        <div class="grid grid-3" style="margin-bottom:18px">
-          <div class="card">
-            <div class="service-icon" style="background:linear-gradient(135deg,#07346f,#00baf2)">🏪</div>
-            <h3 style="margin-top:10px">${esc(c.t1Title)}</h3>
-            <p class="mute" style="margin:0">${esc(c.t1Desc)}</p>
+        <section class="landing-principles" aria-labelledby="landingPrinciplesTitle">
+          <h2 id="landingPrinciplesTitle">${esc(c.extraTitle)}</h2>
+          <div class="landing-principle-grid">
+            <div><span aria-hidden="true">01</span><p>${esc(c.e1)}</p></div>
+            <div><span aria-hidden="true">02</span><p>${esc(c.e2)}</p></div>
+            <div><span aria-hidden="true">03</span><p>${esc(c.e3)}</p></div>
           </div>
-          <div class="card">
-            <div class="service-icon" style="background:linear-gradient(135deg,#065f46,#10b981)">👨‍👩‍👧</div>
-            <h3 style="margin-top:10px">${esc(c.t2Title)}</h3>
-            <p class="mute" style="margin:0">${esc(c.t2Desc)}</p>
-          </div>
-          <div class="card">
-            <div class="service-icon" style="background:linear-gradient(135deg,#9a3412,#f59e0b)">⚡</div>
-            <h3 style="margin-top:10px">${esc(c.t3Title)}</h3>
-            <p class="mute" style="margin:0">${esc(c.t3Desc)}</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-top:0">${esc(c.extraTitle)}</h3>
-          <div class="grid grid-3">
-            <div class="alert info" style="margin-top:0">${esc(c.e1)}</div>
-            <div class="alert ok" style="margin-top:0">${esc(c.e2)}</div>
-            <div class="alert warn" style="margin-top:0">${esc(c.e3)}</div>
-          </div>
-        </div>
+        </section>
       </section>
     `;
 
@@ -216,7 +263,8 @@ window.RakshaAuthPages = (() => {
                 <div class="field">
                   <label for="regRole">Account Type</label>
                   <select class="input" id="regRole" name="role">
-                    <option value="customer">Customer (UPI User)</option>
+                    <option value="family">Family Coverage</option>
+                    <option value="individual">Individual / Accident Coverage</option>
                     <option value="merchant">Shopkeeper (Paytm Business)</option>
                   </select>
                 </div>
@@ -246,6 +294,16 @@ window.RakshaAuthPages = (() => {
                   </div>
                 </div>
                 <span class="badge ok">Customer</span>
+              </button>
+              <button type="button" class="saved-account-btn" data-demo-login="individual">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="tx-avatar" style="background:#b45309">AM</span>
+                  <div>
+                    <strong>Arjun Mehta</strong>
+                    <div class="mute" style="font-size:12px">+91 98450 77890 · Personal accident</div>
+                  </div>
+                </div>
+                <span class="badge warn">Individual</span>
               </button>
               <button type="button" class="saved-account-btn" data-demo-login="merchant">
                 <div style="display:flex;align-items:center;gap:10px">

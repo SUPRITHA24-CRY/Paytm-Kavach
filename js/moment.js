@@ -30,6 +30,7 @@ window.RakshaMoment = (() => {
     const activeRec = state.recommendations.find((r) => r.id === state.selectedRecId) || state.recommendations[0];
     const activeTx = activeRec ? state.transactions.find((t) => t.id === activeRec.transactionId) : null;
     const prefs = state.preferences;
+    const claimDecisionBox = await window.RakshaClaims.renderDomainDecisionBox('moment', 'Accident & Trip Coverage');
 
     root.innerHTML = `
       <div class="section-head">
@@ -39,6 +40,8 @@ window.RakshaMoment = (() => {
         </div>
         <span class="badge cyan">Never Auto-Added</span>
       </div>
+
+      ${claimDecisionBox}
 
       <div class="grid grid-asymmetric" style="margin-bottom:18px">
         <div class="card">

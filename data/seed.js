@@ -6,6 +6,36 @@ function hashPassword(password, existingSalt) {
   return `${salt}:${derived}`;
 }
 
+// Demo Soundbox ledger: 90 days of daily Paytm collections per shop, generated
+// deterministically (same numbers every reset). The last 30 days add up to the
+// shop's monthlyVolumeInr, the two months before are a little lower, so the
+// trend is visible. Clearly demo data: no real Paytm data is used.
+function generateSoundboxSales(shop, endDate = new Date()) {
+  let seed = 0;
+  for (const ch of String(shop.id)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const end = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate()));
+  const raw = [];
+  for (let i = 89; i >= 0; i--) {
+    const d = new Date(end.getTime() - i * 86400000);
+    const dow = d.getUTCDay();
+    const weekday = dow === 0 ? 1.25 : dow === 6 ? 1.15 : 1;
+    const growth = i >= 60 ? 0.86 : i >= 30 ? 0.93 : 1; // older months a little lower
+    raw.push({ date: d.toISOString().slice(0, 10), w: weekday * growth * (0.8 + rand() * 0.4) });
+  }
+  const monthly = Number(shop.monthlyVolumeInr) || 0;
+  const last30w = raw.slice(-30).reduce((s, r) => s + r.w, 0);
+  const avgTicket = /electronic|mobile/i.test(shop.category || '') ? 1900 : 130;
+  const rows = raw.map((r) => {
+    const amountInr = Math.round((r.w / last30w) * monthly);
+    return { shopId: shop.id, date: r.date, amountInr, paymentsCount: Math.max(1, Math.round(amountInr / avgTicket)) };
+  });
+  // Make the last 30 days add up exactly to the monthly volume.
+  const diff = monthly - rows.slice(-30).reduce((s, r) => s + r.amountInr, 0);
+  rows[rows.length - 1].amountInr += diff;
+  return rows;
+}
+
 function createInitialSeed() {
   const demoPasswordHash = hashPassword('RakshaDemo@2026');
 
@@ -28,9 +58,22 @@ function createInitialSeed() {
       fullName: 'Lakshmi Devi',
       phone: '+91 98450 44556',
       role: 'customer',
+      coverageType: 'family',
       preferredLang: 'hi',
       isActive: true,
       createdAt: '2026-08-21T09:30:00.000Z'
+    },
+    {
+      id: 'usr_individual_arjun',
+      email: 'arjun@individual.demo',
+      passwordHash: demoPasswordHash,
+      fullName: 'Arjun Mehta',
+      phone: '+91 98450 77890',
+      role: 'customer',
+      coverageType: 'individual',
+      preferredLang: 'en',
+      isActive: true,
+      createdAt: '2026-09-12T09:30:00.000Z'
     },
     {
       id: 'usr_merchant_anita',
@@ -89,7 +132,7 @@ function createInitialSeed() {
     {
       id: 'prod_shop_ai',
       track: 'shop',
-      name: 'Raksha Dukandar AI-Sized Cover',
+      name: 'Kavach Dukandar AI-Sized Cover',
       insurerName: 'Partner General Insurance Co. (Sample)',
       summary: 'Fire, burglary, and flood protection sized dynamically to verified shop inventory.',
       basePremiumInr: 1480,
@@ -112,7 +155,7 @@ function createInitialSeed() {
     {
       id: 'prod_shop_fixed',
       track: 'shop',
-      name: 'Raksha Dukandar Fixed Starter Plan',
+      name: 'Kavach Dukandar Fixed Starter Plan',
       insurerName: 'Partner General Insurance Co. (Sample)',
       summary: 'Flat ₹2,00,000 basic shop stock cover for micro-merchants.',
       basePremiumInr: 999,
@@ -156,7 +199,7 @@ function createInitialSeed() {
     {
       id: 'prod_family_bundle',
       track: 'family',
-      name: 'Raksha Family Shield Bundle (Hospital + Accident + Term)',
+      name: 'Kavach Family Shield Bundle (Hospital + Accident + Term)',
       insurerName: 'Partner Multi-Line Insurer (Sample)',
       summary: 'Combined hospital cash (₹1,000/day), ₹5L personal accident, and ₹2L family term cover.',
       basePremiumInr: 1199,
@@ -196,38 +239,39 @@ function createInitialSeed() {
         'Bank Account Verification'
       ],
       active: true
+    },
+    {
+      id: 'prod_moment_gadget',
+      track: 'moment',
+      name: 'Phone & Gadget Damage Cover (1 year)',
+      insurerName: 'Partner General Insurance Co. (Sample)',
+      summary: 'Accidental and liquid damage repair for a newly bought phone, laptop or appliance, up to ₹50,000 for one year.',
+      basePremiumInr: 199,
+      coverageAmountInr: 50000,
+      waitingPeriodDays: 0,
+      preExistingWaitingMonths: 0,
+      exclusions: [
+        'Theft and loss are not covered.',
+        'Damage before purchase or manufacturing defects (covered by warranty) are excluded.',
+        'Device must be bought within the last 7 days.'
+      ],
+      requiredClaimDocs: [
+        'Purchase Invoice',
+        'Photo of the damaged device',
+        'Repair Estimate from Service Centre'
+      ],
+      active: true
     }
   ];
 
   const policies = [
-    {
-      id: 'pol_shop_ramesh_01',
-      policyNumber: 'RK-SH-2612-0481',
-      userId: 'usr_merchant_ramesh',
-      productId: 'prod_shop_ai',
-      track: 'shop',
-      title: 'Raksha Dukandar AI-Sized Cover',
-      insurerName: 'Partner General Insurance Co. (Sample)',
-      coverageAmountInr: 400000,
-      premiumAmountInr: 1480,
-      status: 'active',
-      partnerVerificationRef: 'PARTNER-VER-99210',
-      issuedAt: '2026-12-12T11:29:00.000Z',
-      renewalDate: '2027-12-11',
-      metadata: {
-        shopName: 'Ramesh Kirana Stores',
-        itemsCounted: 283,
-        verifiedValuationInr: 384200,
-        videoFingerprint: 'a91f88b0c41d7c2e'
-      }
-    },
     {
       id: 'pol_fam_lakshmi_01',
       policyNumber: 'RK-FM-2612-1177',
       userId: 'usr_customer_lakshmi',
       productId: 'prod_family_bundle',
       track: 'family',
-      title: 'Raksha Family Shield Bundle',
+      title: 'Kavach Family Shield Bundle',
       insurerName: 'Partner Multi-Line Insurer (Sample)',
       coverageAmountInr: 500000,
       premiumAmountInr: 1199,
@@ -262,32 +306,20 @@ function createInitialSeed() {
     }
   ];
 
-  const inventoryRecords = [
-    {
-      id: 'inv_ramesh_01',
-      shopId: 'shop_ramesh_kirana',
-      userId: 'usr_merchant_ramesh',
-      mediaFilename: 'sample-shop-walkthrough.mp4',
-      mediaType: 'video/mp4',
-      analysisMode: 'simulation',
-      items: [
-        { id: 'itm_1', name: 'Rice and atta bags', category: 'Grains & Staples', qty: 42, unitPriceInr: 1400, totalInr: 58800, confidence: 0.94 },
-        { id: 'itm_2', name: 'Cooking oil tins', category: 'Edible Oils', qty: 36, unitPriceInr: 1800, totalInr: 64800, confidence: 0.91 },
-        { id: 'itm_3', name: 'Biscuits and snacks cartons', category: 'Packaged Foods', qty: 58, unitPriceInr: 800, totalInr: 46400, confidence: 0.89 },
-        { id: 'itm_4', name: 'Soaps and detergent', category: 'Personal & Home Care', qty: 120, unitPriceInr: 320, totalInr: 38400, confidence: 0.92 },
-        { id: 'itm_5', name: 'Cold drinks crates', category: 'Beverages', qty: 24, unitPriceInr: 1200, totalInr: 28800, confidence: 0.87 },
-        { id: 'itm_6', name: 'Refrigerator and freezer', category: 'Shop Equipment', qty: 2, unitPriceInr: 47500, totalInr: 95000, confidence: 0.96 },
-        { id: 'itm_7', name: 'Shelving and counter', category: 'Fixtures', qty: 1, unitPriceInr: 52000, totalInr: 52000, confidence: 0.93 }
-      ],
-      totalValuationInr: 384200,
-      isUserVerified: true,
-      videoFingerprint: 'a91f88b0c41d7c2e',
-      createdAt: '2026-12-12T11:20:00.000Z',
-      updatedAt: '2026-12-12T11:25:00.000Z'
-    }
-  ];
+  // Ramesh starts with no stock scan and no shop policy, so the demo opens on
+  // the uninsured-stock gap. Run `npm run reset-demo` to return to this state.
+  const inventoryRecords = [];
 
   const transactions = [
+    {
+      id: 'tx_phone_05',
+      userId: 'usr_customer_lakshmi',
+      merchantOrTitle: 'Samsung mobile phone at Croma',
+      category: 'electronics',
+      amountInr: 40000,
+      contextTags: ['electronics', 'high_value'],
+      occurredAt: '2026-12-19T12:40:00.000Z'
+    },
     {
       id: 'tx_bus_01',
       userId: 'usr_customer_lakshmi',
@@ -392,7 +424,7 @@ function createInitialSeed() {
       claimedAmountInr: 3000,
       status: 'under_insurer_review',
       missingDocuments: [],
-      aiGuidance: 'Discharge summary, itemized hospital bill, and linked bank details are complete. Note: Raksha AI assists with document preparation only; the partner insurer reviews and decides claim payout (estimated 3 days × ₹1,000 = ₹3,000 within 7 working days subject to insurer verification).',
+      aiGuidance: 'Discharge summary, itemized hospital bill, and linked bank details are complete. Note: Kavach AI assists with document preparation only; the partner insurer reviews and decides claim payout (estimated 3 days × ₹1,000 = ₹3,000 within 7 working days subject to insurer verification).',
       createdAt: '2026-12-13T09:00:00.000Z',
       updatedAt: '2026-12-14T15:30:00.000Z'
     }
@@ -434,16 +466,6 @@ function createInitialSeed() {
 
   const consentRecords = [
     {
-      id: 'con_01',
-      userId: 'usr_merchant_ramesh',
-      track: 'shop',
-      consentType: 'shop_inventory_and_payment_signal',
-      exclusionsAcknowledged: true,
-      dataSharingAgreed: true,
-      language: 'en',
-      recordedAt: '2026-12-12T11:28:00.000Z'
-    },
-    {
       id: 'con_02',
       userId: 'usr_customer_lakshmi',
       track: 'family',
@@ -468,18 +490,6 @@ function createInitialSeed() {
 
   const paymentOrders = [
     {
-      id: 'pay_01',
-      userId: 'usr_merchant_ramesh',
-      gateway: 'simulation',
-      gatewayOrderId: 'order_sim_ramesh_0481',
-      gatewayPaymentId: 'pay_sim_ramesh_0481',
-      amountInr: 1480,
-      productId: 'prod_shop_ai',
-      status: 'verified_with_partner',
-      failureReason: null,
-      createdAt: '2026-12-12T11:28:40.000Z'
-    },
-    {
       id: 'pay_02',
       userId: 'usr_customer_lakshmi',
       gateway: 'simulation',
@@ -494,16 +504,6 @@ function createInitialSeed() {
   ];
 
   const auditLogs = [
-    {
-      id: 'aud_01',
-      actorUserId: 'usr_merchant_ramesh',
-      action: 'POLICY_ISSUED_AFTER_VERIFICATION',
-      resourceType: 'policy',
-      resourceId: 'pol_shop_ramesh_01',
-      severity: 'info',
-      details: { policyNumber: 'RK-SH-2612-0481', mode: 'simulation' },
-      createdAt: '2026-12-12T11:29:00.000Z'
-    },
     {
       id: 'aud_02',
       actorUserId: 'usr_customer_lakshmi',
@@ -536,9 +536,14 @@ function createInitialSeed() {
     }
   ];
 
+  const soundboxSales = shopProfiles.flatMap((sh) => generateSoundboxSales(sh));
+  const familyMembers = [];
+
   return {
     users,
     shopProfiles,
+    soundboxSales,
+    familyMembers,
     insuranceProducts,
     policies,
     inventoryRecords,
@@ -553,4 +558,4 @@ function createInitialSeed() {
   };
 }
 
-module.exports = { createInitialSeed, hashPassword };
+module.exports = { createInitialSeed, generateSoundboxSales, hashPassword };

@@ -1,16 +1,126 @@
 window.RakshaDashboard = (() => {
-  const { get, esc, inr, toast } = window.RakshaApi;
+  const { get, post, esc, inr, toast } = window.RakshaApi;
+
+  // Smart nudges from recent payments. Optional, never pre-ticked; the two
+  // consent boxes must be ticked by hand before the buy button works.
+  async function loadNudges(app) {
+    const box = document.getElementById('dashNudges');
+    if (!box) return;
+    try {
+      const { nudges, note } = await get('/api/moment/nudges');
+      if (!nudges.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="card nudge-card" style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 style="margin:0">Smart suggestion</h3><span class="badge cyan">Optional</span>
+          </div>
+          ${nudges.map((n, i) => `
+            <div class="nudge" data-nudge="${i}">
+              <div><strong>You paid ${inr(n.amountInr)} to ${esc(n.paidTo)}.</strong> Protect it with <b>${esc(n.productName)}</b> for ${inr(n.premiumInr)} (cover up to ${inr(n.coverageAmountInr)}).
+                <div class="mute" style="font-size:12px">${esc(n.why)}</div>
+                <label class="check-row" style="font-size:12px"><input type="checkbox" data-nc1> I have read the exclusions.</label>
+                <label class="check-row" style="font-size:12px"><input type="checkbox" data-nc2> I consent to share purchase details with the insurer.</label>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-acc btn-sm" data-nudge-buy disabled>Protect for ${inr(n.premiumInr)}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-nudge-hide>Not now</button>
+              </div>
+            </div>`).join('')}
+          <div class="mute" style="font-size:11.5px;margin-top:6px">${esc(note)}</div>
+        </div>`;
+      box.querySelectorAll('[data-nudge]').forEach((row) => {
+        const n = nudges[Number(row.dataset.nudge)];
+        const buy = row.querySelector('[data-nudge-buy]');
+        const sync = () => { buy.disabled = !(row.querySelector('[data-nc1]').checked && row.querySelector('[data-nc2]').checked); };
+        row.querySelectorAll('input[type=checkbox]').forEach((c) => c.addEventListener('change', sync));
+        row.querySelector('[data-nudge-hide]').addEventListener('click', () => { row.remove(); if (!box.querySelector('[data-nudge]')) box.innerHTML = ''; });
+        buy.addEventListener('click', async () => {
+          try {
+            await post('/api/consent', { track: 'moment', consentType: 'smart_nudge_purchase', exclusionsAcknowledged: true, dataSharingAgreed: true, language: app.lang });
+            app.openPaymentModal({
+              productId: n.productId,
+              productTitle: n.productName,
+              amountInr: n.premiumInr,
+              metadata: { fromNudge: n.transactionId },
+              onSuccess: () => { toast('Cover added to your wallet.', 'ok'); app.renderRoute(); }
+            });
+          } catch (err) {
+            toast(err.message, 'error');
+          }
+        });
+      });
+    } catch {
+      box.innerHTML = '';
+    }
+  }
 
   async function render(root, app) {
     const { t } = window.RakshaI18n;
     const lang = app.lang || 'en';
-    root.innerHTML = '<div class="card">Loading Paytm Raksha Home…</div>';
+    root.innerHTML = '<div class="card">Loading Paytm Kavach Home…</div>';
     try {
       const data = await get('/api/dashboard');
       const s = data.summary;
       const upiHandle = `${data.user.fullName.split(' ')[0].toLowerCase()}@okpaytm`;
 
+      const pitch = app.pitchMode;
+      const isMerchant = data.user.role === 'merchant';
+      const isIndividual = data.user.role === 'customer' && data.user.coverageType === 'individual';
+      const isFamily = data.user.role === 'customer' && !isIndividual;
+      const isAdmin = data.user.role === 'admin';
+      const shopPolicy = (data.activePolicies || []).find((p) => p.track === 'shop');
+      const gapCard = isMerchant && data.shop ? (shopPolicy ? `
+        <div class="card gap-card covered reveal" style="margin-bottom:18px">
+          <div class="gap-ic">🛡️</div>
+          <div style="flex:1">
+            <h3 style="margin:0">${esc(data.shop.shopName)} stock is covered</h3>
+            <p class="mute" style="margin:4px 0 0">${esc(shopPolicy.policyNumber)} · ${inr(shopPolicy.coverageAmountInr)} sum insured${shopPolicy.metadata?.stockProofDate ? ` · stock proof dated ${esc(String(shopPolicy.metadata.stockProofDate).slice(0, 10))}` : ''}</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="claims">Start a claim</button>
+        </div>` : `
+        <div class="card gap-card reveal" style="margin-bottom:18px">
+          <div class="gap-ic pulse">⚠️</div>
+          <div style="flex:1">
+            <h3 style="margin:0">Your shop stock is not insured</h3>
+            <p style="margin:4px 0 0">Today: <b class="count-up" data-count="${Number(data.shop.todaysCollectionInr) || 0}">${inr(data.shop.todaysCollectionInr)}</b> from ${Number(data.shop.todaysPaymentsCount) || 0} Paytm payments · ${inr(data.shop.monthlyVolumeInr)} a month. One fire or break-in could wipe out the stock behind it.</p>
+          </div>
+          <button type="button" class="btn btn-acc" data-nav="shop">📷 Scan my shop · 30 sec</button>
+        </div>`) : '';
+
+      const si = data.shopInsight;
+      const merchantCard = isMerchant && si ? `
+        <div class="card merchant-summary" style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+            <div>
+              <div class="kpi-label">Merchant</div>
+              <h2 style="margin:2px 0 0;font-size:20px">${esc(si.merchantName)}</h2>
+              <div class="mute">${esc(si.shopName)}</div>
+            </div>
+            <span class="badge ${si.insured ? 'ok' : 'danger'}">${si.insured ? `Insured · ${esc(si.policyNumber)}` : 'Stock not insured'}</span>
+          </div>
+          <div class="summary-tiles">
+            <div><span>Paytm sales, last 30 days</span><b>${inr(si.sales?.last30Inr || si.monthlyVolumeInr)}</b>${si.sales ? `<em class="${si.sales.trendPct >= 0 ? 'trend-up' : 'trend-down'}">${si.sales.trendPct >= 0 ? '▲' : '▼'} ${Math.abs(si.sales.trendPct)}% vs month before</em>` : ''}</div>
+            <div><span>Insurance status</span><b>${si.insured ? `${inr(si.coverageAmountInr)} cover` : 'Not insured'}</b></div>
+            <div><span>Estimated stock value</span><b>${si.estimatedStockValueInr != null ? inr(si.estimatedStockValueInr) : 'Not scanned yet'}</b>${si.estimatedStockValueInr != null ? `<em>${si.stockVerified ? 'Verified by you' : 'Not verified yet'}${si.salesStatus ? ` · ${esc(si.salesStatus)}` : ''}</em>` : ''}</div>
+            <div><span>Recommended coverage</span><b>${si.recommendedCoverInr != null ? inr(si.recommendedCoverInr) : '—'}</b>${si.recommendedCoverInr == null ? '<em>Scan your shop to see it</em>' : ''}</div>
+          </div>
+          ${si.rescan ? `<div class="rescan ${si.rescan.due ? 'due' : (si.rescan.reasons.length ? 'soon' : '')}">
+            <div><strong>${si.rescan.due ? 'Time to re-scan your stock' : `Next stock re-scan: ${esc(si.rescan.nextRescanDate)}`}</strong>
+            <div style="font-size:12.5px">${si.rescan.reasons.length ? si.rescan.reasons.map((r) => esc(r)).join(' ') : `Re-scan every 30 days so your cover keeps up with your stock (last scan ${si.rescan.ageDays} day${si.rescan.ageDays === 1 ? '' : 's'} ago).`}</div></div>
+            <button type="button" class="btn ${si.rescan.due ? 'btn-acc' : 'btn-secondary'} btn-sm" data-nav="shop">Re-scan now</button>
+          </div>` : ''}
+          ${si.sales ? `<div class="dash-sales">${window.RakshaCharts.salesChart(si.sales, { height: 110 })}</div>` : ''}
+          ${si.latestClaim ? `<div class="claim-strip"><span>Latest claim <b>${esc(si.latestClaim.claimNumber)}</b></span><span class="badge cyan">${esc(si.latestClaim.status.replace(/_/g, ' '))}${si.latestClaim.draftConfirmed ? ' · draft confirmed' : ''}</span>${si.latestClaim.draftLossInr != null ? `<span>Draft loss ${inr(si.latestClaim.draftLossInr)}</span>` : ''}<span class="mute">Insurer decides</span><button type="button" class="btn btn-secondary btn-sm" data-nav="claims">View claim</button></div>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="btn btn-acc btn-sm" data-nav="shop">${si.estimatedStockValueInr != null ? 'Review stock & cover' : 'Scan my shop'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="wallet">Insurance Wallet</button>
+          </div>
+        </div>` : '';
+
       root.innerHTML = `
+        ${merchantCard}
+        <div id="dashNudges"></div>
+        ${gapCard}
         <!-- Payment-App Top Hero Strip -->
         <div class="card hero" style="margin-bottom:18px;padding:22px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -27,18 +137,18 @@ window.RakshaDashboard = (() => {
           </div>
 
           <div class="quick-pay-strip">
-            <button type="button" class="quick-pay-btn" data-nav="shop">
+            ${isMerchant ? `<button type="button" class="quick-pay-btn" data-nav="shop">
               <span class="quick-pay-ic">📷</span>
               <span>${esc(t(lang, 'scanShopBtn'))}</span>
-            </button>
-            <button type="button" class="quick-pay-btn" data-nav="moment">
+            </button>` : ''}
+            ${isIndividual ? `<button type="button" ${pitch ? 'hidden' : ''} class="quick-pay-btn" data-nav="moment">
               <span class="quick-pay-ic">⚡</span>
-              <span>Pay & Context AI</span>
-            </button>
-            <button type="button" class="quick-pay-btn" data-nav="family">
+              <span>Check Accident Cover</span>
+            </button>` : ''}
+            ${isFamily ? `<button type="button" ${pitch ? 'hidden' : ''} class="quick-pay-btn" data-nav="family">
               <span class="quick-pay-ic">🛡️</span>
-              <span>${esc(t(lang, 'askFamilyBtn'))}</span>
-            </button>
+              <span>Family Coverage</span>
+            </button>` : ''}
             <button type="button" class="quick-pay-btn" data-nav="wallet">
               <span class="quick-pay-ic">💳</span>
               <span>${esc(t(lang, 'nav.wallet'))}</span>
@@ -50,24 +160,25 @@ window.RakshaDashboard = (() => {
         <div class="card" style="margin-bottom:18px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <h3 style="margin:0">Insurance & Payment Services</h3>
-            <span class="badge cyan">Paytm Raksha Suite</span>
+            <span class="badge cyan">Paytm Kavach Suite</span>
           </div>
+          ${pitch ? '<div class="roadmap-line">Next on the roadmap: same merchant, family cover next (Hindi/Kannada assistant already built).</div>' : ''}
           <div class="service-grid">
-            <button type="button" class="service-tile" data-nav="shop">
+            ${isMerchant ? `<button type="button" class="service-tile" data-nav="shop">
               <span class="service-icon" style="background:linear-gradient(135deg,#06265a,#00baf2)">🏪</span>
               <strong>Shop Stock Cover</strong>
               <span class="mute" style="font-size:12px">AI video/photo stock scan</span>
-            </button>
-            <button type="button" class="service-tile" data-nav="family">
+            </button>` : ''}
+            ${isFamily ? `<button type="button" ${pitch ? 'hidden' : ''} class="service-tile" data-nav="family">
               <span class="service-icon" style="background:linear-gradient(135deg,#065f46,#10b981)">👨‍👩‍👧</span>
               <strong>Family Shield</strong>
               <span class="mute" style="font-size:12px">EN/HI/KN AI & PDF check</span>
-            </button>
-            <button type="button" class="service-tile" data-nav="moment">
+            </button>` : ''}
+            ${isIndividual ? `<button type="button" ${pitch ? 'hidden' : ''} class="service-tile" data-nav="moment">
               <span class="service-icon" style="background:linear-gradient(135deg,#0369a1,#38bdf8)">🚌</span>
-              <strong>Trip & Moment Cover</strong>
-              <span class="mute" style="font-size:12px">₹9 checkout safeguard</span>
-            </button>
+              <strong>Accident & Trip Cover</strong>
+              <span class="mute" style="font-size:12px">Personal accident and ₹9 trip cover</span>
+            </button>` : ''}
             <button type="button" class="service-tile" data-nav="claims">
               <span class="service-icon" style="background:linear-gradient(135deg,#b45309,#f59e0b)">📄</span>
               <strong>${esc(t(lang, 'startClaimBtn'))}</strong>
@@ -83,16 +194,11 @@ window.RakshaDashboard = (() => {
               <strong>${esc(t(lang, 'fab'))}</strong>
               <span class="mute" style="font-size:12px">Instant policy Q&A</span>
             </button>
-            <button type="button" class="service-tile" data-presenter="1">
-              <span class="service-icon" style="background:linear-gradient(135deg,#1e293b,#475569)">📱</span>
-              <strong>${esc(t(lang, 'presenterMode'))}</strong>
-              <span class="mute" style="font-size:12px">Phone simulator walkthrough</span>
-            </button>
-            <button type="button" class="service-tile" data-nav="admin">
+            ${isAdmin ? `<button type="button" class="service-tile" data-nav="admin">
               <span class="service-icon" style="background:linear-gradient(135deg,#7c2d12,#ea580c)">🔐</span>
               <strong>${esc(t(lang, 'nav.admin'))}</strong>
               <span class="mute" style="font-size:12px">POSP & compliance audit</span>
-            </button>
+            </button>` : ''}
           </div>
         </div>
 
@@ -101,7 +207,7 @@ window.RakshaDashboard = (() => {
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <h3 style="margin:0">Passbook & Recent Payments</h3>
-              <button type="button" class="btn btn-secondary btn-sm" data-nav="moment">Evaluate New Payment</button>
+              ${pitch || !isIndividual ? '' : '<button type="button" class="btn btn-secondary btn-sm" data-nav="moment">Check Accident / Trip Cover</button>'}
             </div>
             ${data.recentTransactions.map((tx) => {
               const color = tx.category === 'medical_emergency' ? '#c2410c'
@@ -157,6 +263,8 @@ window.RakshaDashboard = (() => {
       root.querySelectorAll('[data-nav]').forEach((el) => {
         el.addEventListener('click', () => app.navigate(el.dataset.nav));
       });
+      window.RakshaFx?.countUp(root);
+      if (isIndividual) loadNudges(app);
       root.querySelectorAll('[data-open-drawer]').forEach((el) => {
         el.addEventListener('click', () => app.toggleDrawer(true));
       });

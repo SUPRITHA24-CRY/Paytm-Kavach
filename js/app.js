@@ -15,10 +15,27 @@
     publicPage: ['login', 'register'].includes(initialPage) ? initialPage : 'landing',
     intendedRoute: ['shop', 'family', 'moment', 'wallet', 'claims', 'admin'].includes(initialTrack) ? initialTrack : 'dashboard',
     lang: initialLang,
-    presenterMode: query.get('mode') === 'presenter',
+    // Full view (every track) is the default. Add ?pitch=1 for the shop-only pitch view.
+    pitchMode: query.get('pitch') === '1',
+    presenterMode: query.get('pitch') !== '1' && query.get('mode') === 'presenter',
     user: null,
     authenticated: false,
     status: null,
+
+    getDefaultRoute(user = this.user) {
+      if (!user) return 'dashboard';
+      if (user.role === 'admin') return 'admin';
+      if (user.role === 'merchant') return 'shop';
+      return user.coverageType === 'individual' ? 'moment' : 'family';
+    },
+
+    isRouteAllowed(route) {
+      if (!this.user) return false;
+      if (this.user.role === 'admin') return route === 'admin';
+      if (this.user.role === 'merchant') return ['shop', 'wallet', 'claims'].includes(route);
+      if (this.user.coverageType === 'individual') return ['moment', 'wallet', 'claims'].includes(route);
+      return ['family', 'wallet', 'claims'].includes(route);
+    },
 
     async init() {
       document.documentElement.lang = this.lang;
@@ -61,11 +78,18 @@
       const presBtn = document.getElementById('togglePresenterBtn');
       const fabBtn = document.getElementById('fabAssistantBtn');
 
+      document.body.classList.toggle('landing-public', !this.authenticated && this.publicPage === 'landing');
       if (mainNav) mainNav.classList.toggle('hidden', !this.authenticated);
       if (mobileBottomNav) mobileBottomNav.classList.toggle('hidden', !this.authenticated);
       if (publicControls) publicControls.classList.toggle('hidden', this.authenticated);
       if (authedControls) authedControls.classList.toggle('hidden', !this.authenticated);
-      if (presBtn) presBtn.classList.toggle('hidden', !this.authenticated);
+      if (presBtn) presBtn.classList.toggle('hidden', true);
+      document.body.classList.toggle('pitch-mode', this.pitchMode);
+      document.querySelectorAll('[data-route]').forEach((el) => {
+        const hiddenForAccount = this.authenticated && !this.isRouteAllowed(el.dataset.route);
+        const hiddenForPitch = this.pitchMode && ['family', 'moment'].includes(el.dataset.route);
+        el.classList.toggle('hidden', hiddenForAccount || hiddenForPitch);
+      });
       if (fabBtn) fabBtn.classList.toggle('hidden', !this.authenticated);
       if (!this.authenticated) this.toggleDrawer(false);
 
@@ -127,7 +151,10 @@
     completeLogin(user) {
       this.user = user;
       this.authenticated = true;
-      this.route = this.intendedRoute || 'dashboard';
+      const requestedRoute = this.intendedRoute;
+      this.route = requestedRoute && this.isRouteAllowed(requestedRoute)
+        ? requestedRoute
+        : this.getDefaultRoute(user);
       this.intendedRoute = 'dashboard';
       const u = new URL(location.href);
       u.searchParams.delete('page');
@@ -180,6 +207,10 @@
         this.openLoginPage('signin');
         return;
       }
+      if (!this.isRouteAllowed(route)) {
+        toast('This coverage workspace is not available for your account type.', 'info');
+        return;
+      }
       this.presenterMode = false;
       this.route = route;
       const u = new URL(location.href);
@@ -203,10 +234,19 @@
         }
         return;
       }
-      if (this.presenterMode) {
+      if (!this.isRouteAllowed(this.route)) {
+        this.route = this.getDefaultRoute();
+        const u = new URL(location.href);
+        u.searchParams.set('track', this.route);
+        u.searchParams.delete('mode');
+        history.replaceState(null, '', u.pathname + u.search);
+        this.syncHeader();
+      }
+      if (this.presenterMode && !this.pitchMode) {
         window.RakshaPresenter.render(root, this);
         return;
       }
+      if (this.pitchMode && ['family', 'moment'].includes(this.route)) this.route = 'dashboard';
       const views = {
         dashboard: window.RakshaDashboard,
         shop: window.RakshaShop,
@@ -257,7 +297,7 @@
         }
       } catch (err) {
         const el = document.getElementById(thinkingId);
-        if (el) el.textContent = `Could not reach Raksha AI: ${err.message}`;
+        if (el) el.textContent = `Could not reach Kavach AI: ${err.message}`;
       }
       box.scrollTop = box.scrollHeight;
     },
@@ -285,6 +325,7 @@
           <strong>Quick Demo Personas:</strong> Switch roles instantly to inspect Merchant, Customer, or Admin workflows (password for demo accounts: <code>RakshaDemo@2026</code>).
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <button type="button" class="btn btn-sm btn-secondary" data-demo-role="customer">Lakshmi (Customer)</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-demo-role="individual">Arjun (Individual Accident)</button>
             <button type="button" class="btn btn-sm btn-secondary" data-demo-role="merchant">Ramesh (Merchant)</button>
             <button type="button" class="btn btn-sm btn-navy" data-demo-role="admin">Vikram (Admin)</button>
           </div>
@@ -349,7 +390,15 @@
       });
     },
 
-    async openPaymentModal({ productId, productTitle, amountInr, inventoryId, metadata, onSuccess }) {
+    async openPaymentModal(opts) {
+      const { productId, productTitle, inventoryId, metadata, onSuccess, paymentPlan } = opts;
+      const showMsg = (html) => { const el = document.getElementById('payModalMsg'); if (el) el.innerHTML = html; };
+      const showRetry = (reason) => {
+        showMsg(`<div class="alert danger"><strong>Payment failed:</strong> ${esc(reason)}<br>Policy issued: <strong>NO</strong>. No money was taken.</div>
+          <button type="button" class="btn btn-primary" id="payRetryBtn" style="width:100%;margin-top:8px">Try again (new order)</button>`);
+        document.querySelectorAll('#simPaySuccessBtn, #launchRazorpayBtn, #simPayFailBtn').forEach((b) => { b.disabled = true; });
+        document.getElementById('payRetryBtn')?.addEventListener('click', () => this.openPaymentModal(opts));
+      };
       this.openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <h2 style="margin:0">Secure Premium Checkout</h2>
@@ -360,7 +409,7 @@
       document.getElementById('payModalClose')?.addEventListener('click', () => this.closeModal());
 
       try {
-        const res = await post('/api/payments/create-order', { productId, inventoryId, metadata });
+        const res = await post('/api/payments/create-order', { productId, inventoryId, metadata, paymentPlan });
         const order = res.order;
         const gw = res.gatewayMeta;
 
@@ -376,11 +425,18 @@
           <div class="card" style="background:var(--surface-soft);margin-top:12px">
             <div class="row-kv"><span>Product</span><b>${esc(productTitle)}</b></div>
             <div class="row-kv"><span>Order ID</span><code>${esc(order.gatewayOrderId)}</code></div>
-            <div class="row-kv"><span>Payable Premium</span><strong style="font-size:20px;color:var(--navy)">${inr(order.amountInr)}</strong></div>
+            ${order.metadata?.paymentPlan === 'soundbox_daily' ? `
+              <div class="row-kv"><span>Plan</span><b>Daily Soundbox deduction</b></div>
+              <div class="row-kv"><span>Annual premium</span><b>${inr(order.metadata.annualPremiumInr)}</b></div>
+              <div class="row-kv"><span>Daily deduction</span><b>₹${Number(order.metadata.dailyDeductionInr).toFixed(2)} × 365 days</b></div>
+              <div class="row-kv"><span>Pay now (first day, rounded up)</span><strong style="font-size:20px;color:var(--navy)">${inr(order.amountInr)}</strong></div>
+              <div class="mute" style="font-size:12px">After this, the daily amount is taken from your Soundbox collections. You can stop it any time from the Wallet (cover then ends when the paid days run out).</div>`
+            : `<div class="row-kv"><span>Payable Premium</span><strong style="font-size:20px;color:var(--navy)">${inr(order.amountInr)}</strong></div>`}
           </div>
 
           <div class="alert info">
             Policy issuance happens <strong>only after</strong> payment signature & partner insurer verification.
+            <br><strong>Demo only: no real money is collected.</strong> ${gw.gateway === 'razorpay_test' ? 'Razorpay is in TEST MODE; use a Razorpay test card or test UPI ID.' : 'No Razorpay test keys are set, so this checkout is simulated.'}
           </div>
 
           <div id="payModalMsg"></div>
@@ -397,7 +453,9 @@
 
         document.getElementById('payModalClose2')?.addEventListener('click', () => this.closeModal());
 
-        document.getElementById('simPaySuccessBtn')?.addEventListener('click', async () => {
+        document.getElementById('simPaySuccessBtn')?.addEventListener('click', async (e) => {
+          e.currentTarget.disabled = true;
+          showMsg('<div class="alert info">Verifying payment with the insurer…</div>');
           try {
             const verifyRes = await post('/api/payments/verify', {
               orderId: order.id,
@@ -407,7 +465,7 @@
             this.closeModal();
             if (onSuccess) onSuccess(verifyRes.policy);
           } catch (err) {
-            document.getElementById('payModalMsg').innerHTML = `<div class="alert danger">${esc(err.message)}</div>`;
+            showRetry(err.message);
           }
         });
 
@@ -418,40 +476,57 @@
               key: gw.keyId,
               amount: gw.amountPaise,
               currency: 'INR',
-              name: 'Paytm Raksha (Test Mode)',
+              name: 'Paytm Kavach (Test Mode)',
               description: productTitle,
               order_id: order.gatewayOrderId,
               handler: async (resp) => {
-                const verifyRes = await post('/api/payments/verify', {
-                  orderId: order.id,
-                  paymentId: resp.razorpay_payment_id,
-                  signature: resp.razorpay_signature
-                });
-                toast(`Razorpay verified! Policy ${verifyRes.policy.policyNumber} issued.`, 'ok');
-                this.closeModal();
-                if (onSuccess) onSuccess(verifyRes.policy);
-              }
+                showMsg('<div class="alert info">Verifying Razorpay test payment signature…</div>');
+                try {
+                  const verifyRes = await post('/api/payments/verify', {
+                    orderId: order.id,
+                    paymentId: resp.razorpay_payment_id,
+                    signature: resp.razorpay_signature
+                  });
+                  toast(`Razorpay verified! Policy ${verifyRes.policy.policyNumber} issued.`, 'ok');
+                  this.closeModal();
+                  if (onSuccess) onSuccess(verifyRes.policy);
+                } catch (err) {
+                  showRetry(err.message);
+                }
+              },
+              modal: { ondismiss: () => showMsg('<div class="alert warn">Checkout closed before payment. No policy issued. You can open it again.</div>') }
+            });
+            rzp.on('payment.failed', async (resp) => {
+              const reason = resp?.error?.description || 'Razorpay test payment failed';
+              try { await post('/api/payments/simulate-fail', { orderId: order.id, reason }); } catch { /* order may already be closed */ }
+              showRetry(reason);
             });
             rzp.open();
           } catch (err) {
-            document.getElementById('payModalMsg').innerHTML = `<div class="alert danger">${esc(err.message)}</div>`;
+            showMsg(`<div class="alert danger">${esc(err.message)}</div>`);
           }
         });
 
         document.getElementById('simPayFailBtn')?.addEventListener('click', async () => {
-          const failRes = await post('/api/payments/simulate-fail', {
-            orderId: order.id,
-            reason: 'Simulated UPI timeout / bank decline'
-          });
-          document.getElementById('payModalMsg').innerHTML = `
-            <div class="alert danger">
-              <strong>Payment Failed:</strong> ${esc(failRes.order.failureReason)}.<br>
-              Policy Issued: <strong>NO</strong>. You can retry safely without duplicate charges.
-            </div>
-          `;
-          toast('Payment failure handled cleanly. No policy issued.', 'error');
+          try {
+            const failRes = await post('/api/payments/simulate-fail', {
+              orderId: order.id,
+              reason: 'Simulated UPI timeout / bank decline'
+            });
+            showRetry(failRes.order.failureReason);
+            toast('Payment failed. No policy issued.', 'error');
+          } catch (err) {
+            showMsg(`<div class="alert danger">${esc(err.message)}</div>`);
+          }
         });
       } catch (err) {
+        this.openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h2 style="margin:0">Secure Premium Checkout</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="payModalClose3">Close</button>
+          </div>
+          <div class="alert danger"><strong>Could not start the payment.</strong> ${esc(err.message)}</div>`);
+        document.getElementById('payModalClose3')?.addEventListener('click', () => this.closeModal());
         toast(err.message, 'error');
       }
     },

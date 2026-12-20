@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { createClient } = require('@supabase/supabase-js');
-const { createInitialSeed } = require('../data/seed');
+const { createInitialSeed, generateSoundboxSales } = require('../data/seed');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
@@ -32,7 +32,7 @@ class RakshaDatabase {
         const raw = fs.readFileSync(STORE_PATH, 'utf8');
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.insuranceProducts)) {
-          return parsed;
+          return this._backfill(parsed);
         }
       } catch {
         // Re-seed if store.json is corrupted
@@ -41,6 +41,58 @@ class RakshaDatabase {
     const seed = createInitialSeed();
     this._writeState(seed);
     return seed;
+  }
+
+  // Older store.json files predate newer collections: add them without touching existing data.
+  _backfill(state) {
+    let changed = false;
+    if (!Array.isArray(state.soundboxSales)) {
+      state.soundboxSales = (state.shopProfiles || []).flatMap((sh) => generateSoundboxSales(sh));
+      changed = true;
+    }
+    if (!Array.isArray(state.familyMembers)) { state.familyMembers = []; changed = true; }
+    const seedAll = createInitialSeed();
+    const phoneTx = seedAll.transactions.find((t) => t.id === 'tx_phone_05');
+    if (phoneTx && Array.isArray(state.transactions) && !state.transactions.find((t) => t.id === phoneTx.id)) {
+      state.transactions.unshift(phoneTx);
+      changed = true;
+    }
+    const seedProducts = seedAll.insuranceProducts;
+    seedProducts.forEach((p) => {
+      if (!state.insuranceProducts.find((x) => x.id === p.id)) { state.insuranceProducts.push(p); changed = true; }
+    });
+    if (changed) fs.writeFileSync(STORE_PATH, JSON.stringify(state, null, 2), 'utf8');
+    return state;
+  }
+
+  getSalesForShop(shopId) {
+    let rows = (this.state.soundboxSales || []).filter((r) => r.shopId === shopId);
+    if (!rows.length) {
+      const shop = this.getShopById(shopId);
+      if (shop) {
+        rows = generateSoundboxSales(shop);
+        this.state.soundboxSales = [...(this.state.soundboxSales || []), ...rows];
+        this.save();
+      }
+    }
+    return rows.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  getFamilyMembers(userId) {
+    return (this.state.familyMembers || []).filter((m) => m.userId === userId);
+  }
+  addFamilyMember(member) {
+    if (!Array.isArray(this.state.familyMembers)) this.state.familyMembers = [];
+    const rec = { id: this.uid('fam'), createdAt: new Date().toISOString(), ...member };
+    this.state.familyMembers.push(rec);
+    this.save();
+    return rec;
+  }
+  removeFamilyMember(userId, id) {
+    const before = (this.state.familyMembers || []).length;
+    this.state.familyMembers = (this.state.familyMembers || []).filter((m) => !(m.userId === userId && m.id === id));
+    this.save();
+    return before !== this.state.familyMembers.length;
   }
 
   _writeState(nextState) {
@@ -74,6 +126,12 @@ class RakshaDatabase {
     } catch (err) {
       return { stored: 'local', path: storagePath, warning: err.message };
     }
+  }
+
+  async deleteFileFromStorage(storagePath) {
+    if (!this.supabase) return;
+    const { error } = await this.supabase.storage.from(this.bucket).remove([storagePath]);
+    if (error) throw new Error(`Unable to remove uploaded file from storage: ${error.message}`);
   }
 
   uid(prefix) {
@@ -163,7 +221,10 @@ class RakshaDatabase {
   }
   getLatestInventory(userId) {
     const list = this.getInventoryForUser(userId);
-    return list[0] || this.state.inventoryRecords[0] || null;
+    return list[0] || null;
+  }
+  getInventoryById(id) {
+    return this.state.inventoryRecords.find((r) => r.id === id) || null;
   }
   upsertInventory(record) {
     const idx = record.id ? this.state.inventoryRecords.findIndex((r) => r.id === record.id) : -1;
@@ -273,6 +334,13 @@ class RakshaDatabase {
     this.state.claimDocuments.push(record);
     this.save();
     return record;
+  }
+  removeClaimDocument(claimId, documentId) {
+    const index = this.state.claimDocuments.findIndex((doc) => doc.id === documentId && doc.claimId === claimId);
+    if (index < 0) return null;
+    const [document] = this.state.claimDocuments.splice(index, 1);
+    this.save();
+    return document;
   }
 
   // Consent
